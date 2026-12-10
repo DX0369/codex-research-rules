@@ -66,10 +66,11 @@ def save_json(path, value):
 
 
 @contextmanager
-def locked(folder, name):
+def locked(folder, name, *, blocking=False):
     with (folder / name).open("a", encoding="utf-8") as handle:
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            flags = fcntl.LOCK_EX if blocking else fcntl.LOCK_EX | fcntl.LOCK_NB
+            fcntl.flock(handle, flags)
         except BlockingIOError as error:
             raise WatchInUse(f"Already in use: {folder / name}") from error
         yield
@@ -321,6 +322,45 @@ def check_model_route(url):
         raise Unavailable("The configured model endpoint is not reachable") from error
 
 
+def has_receipt(folder, task, event):
+    try:
+        receipt = read_json(folder / "received.json")
+    except FileNotFoundError:
+        return False
+    origin = task.get("thread") or (task["route"] or {}).get("thread")
+    if receipt["thread"] != origin or receipt["event_id"] != event["event_id"]:
+        raise WatchError("The saved receipt does not match the originating thread and event")
+    return True
+
+
+def queue_event(folder, task, event, verified_start):
+    route = task["route"]
+    delivery_path = folder / "delivery.json"
+    with locked(folder, "ack.lock", blocking=True):
+        if has_receipt(folder, task, event):
+            return "acknowledged"
+        # An ambiguous send stays on disk for inspection.
+        save_json(delivery_path, {"state": "sending", "at": now()})
+    try:
+        result = subprocess.run([
+            route["codex"], "queue", "--remote", "unix://" + route["socket"],
+            "--thread", route["thread"], "--resume",
+            "--message", wake_message(folder, event, verified_start),
+        ], capture_output=True, encoding="utf-8", errors="replace", timeout=30)
+        receipt = re.search(r"Queued message (\S+) for thread (\S+)\.", result.stdout)
+        if result.returncode == 0 and receipt and receipt[2] == route["thread"]:
+            warning = "\n".join(line for line in result.stderr.splitlines()
+                                if "could not resume thread" in line.lower())
+            save_json(delivery_path, {"state": "queued", "at": now(), "queue_id": receipt[1],
+                                      "resume_warning": warning[-1600:]})
+            return "queued"
+        detail = (result.stderr or result.stdout).strip()[-1600:]
+    except (OSError, subprocess.TimeoutExpired) as error:
+        detail = str(error)
+    save_json(delivery_path, {"state": "uncertain", "at": now(), "detail": detail})
+    return "uncertain"
+
+
 def delivery(folder, task, event, seconds):
     route = task["route"]
     if route is None:
@@ -334,7 +374,7 @@ def delivery(folder, task, event, seconds):
     retry_delay = 15
     tried_start = False
     with locked(folder, "delivery.lock"):
-        if (folder / "received.json").is_file():
+        if has_receipt(folder, task, event):
             return "acknowledged"
         prior = read_json(delivery_path) if delivery_path.exists() else {}
         if prior.get("state") in {"covered_by_upstream", "planned_cancellation"}:
@@ -361,35 +401,44 @@ def delivery(folder, task, event, seconds):
                 return "covered_by_upstream"
         pending_reason = prior.get("detail")
         while True:
+            if has_receipt(folder, task, event):
+                return "acknowledged"
+            connected = False
             try:
                 with AppServer(route) as server:
                     status = server.thread_status()
+                    connected = True
+                    if queued:
+                        check_model_route(task.get("model_url"))
+                        if status == "notLoaded":
+                            server.request("thread/resume", {"threadId": route["thread"], "excludeTurns": True})
+                        save_json(delivery_path, {**prior, "resume_warning": ""})
+                        return "queued"
+                    if status == "notLoaded":
+                        try:
+                            server.request("thread/resume", {"threadId": route["thread"], "excludeTurns": True})
+                        except WatchError as error:
+                            # The original chat can still have a writer on another backend.
+                            raise Unavailable(str(error)) from error
+                        status = server.thread_status()
+                    if status == "idle" and task.get("model_url"):
+                        check_model_route(task["model_url"])
+                        status = server.thread_status()
+                    if status == "idle":
+                        return queue_event(folder, task, event, handoff.get("verified_start", False))
+                    unavailable = f"Originating thread is {status}; waiting for idle"
             except Unavailable as error:
-                if not tried_start and route.get("managed_home") and time.monotonic() < deadline:
+                if not connected and not tried_start and route.get("managed_home") and time.monotonic() < deadline:
                     tried_start = True
                     ensure_backend(route)
                     continue
                 unavailable = str(error)
-            else:
-                try:
-                    check_model_route(task.get("model_url"))
-                    if queued:
-                        if status == "notLoaded":
-                            with AppServer(route) as server:
-                                server.request("thread/resume", {"threadId": route["thread"], "excludeTurns": True})
-                        save_json(delivery_path, {**prior, "resume_warning": ""})
-                        return "queued"
-                except Unavailable as error:
-                    unavailable = str(error)
-                except WatchError as error:
-                    if queued:
-                        unavailable = str(error)
-                    else:
-                        raise
-                else:
-                    break
+            except WatchError as error:
+                if not queued:
+                    raise
+                unavailable = str(error)
 
-            if (folder / "received.json").is_file():
+            if has_receipt(folder, task, event):
                 return "acknowledged"
             if not queued and pending_reason != unavailable:
                 save_json(delivery_path, {"state": "pending", "at": now(), "detail": unavailable})
@@ -402,27 +451,6 @@ def delivery(folder, task, event, seconds):
                 return "pending"
             time.sleep(min(retry_delay, remaining))
             retry_delay = min(retry_delay * 2, 120)
-
-        # An ambiguous send stays on disk for inspection. Resubmitting could start a second turn.
-        save_json(delivery_path, {"state": "sending", "at": now()})
-        try:
-            result = subprocess.run([
-                route["codex"], "queue", "--remote", "unix://" + route["socket"],
-                "--thread", route["thread"], "--resume",
-                "--message", wake_message(folder, event, handoff.get("verified_start", False)),
-            ], capture_output=True, encoding="utf-8", errors="replace", timeout=30)
-            receipt = re.search(r"Queued message (\S+) for thread (\S+)\.", result.stdout)
-            if result.returncode == 0 and receipt and receipt[2] == route["thread"]:
-                warning = "\n".join(line for line in result.stderr.splitlines()
-                                    if "could not resume thread" in line.lower())
-                save_json(delivery_path, {"state": "queued", "at": now(), "queue_id": receipt[1],
-                                          "resume_warning": warning[-1600:]})
-                return "queued"
-            detail = (result.stderr or result.stdout).strip()[-1600:]
-        except (OSError, subprocess.TimeoutExpired) as error:
-            detail = str(error)
-        save_json(delivery_path, {"state": "uncertain", "at": now(), "detail": detail})
-        return "uncertain"
 
 
 def dispatch(folder, task, event, seconds):
@@ -603,7 +631,7 @@ def monitor(args, command):
         event_path = folder / "event.json"
         task = {"route": route, "thread": origin, "plan": str(plan), "mode": args.action, "registered_at": now(),
                 "cwd": os.getcwd(), "job_id": getattr(args, "job_id", None), "model_url": args.model_url}
-        if args.defer_notify:
+        if route is not None:
             task["defer_notify"] = True
         if args.action == "slurm":
             task["poll_seconds"] = args.poll_seconds
@@ -629,7 +657,9 @@ def monitor(args, command):
             evidence = monitor_slurm(args.job_id, args.poll_seconds, args.wait_limit)
             code = int(evidence["outcome"] != "process_succeeded")
         event = make_event(evidence)
-        save_json(event_path, event)
+        # Serialize the terminal record with handoff's check for an existing event.
+        with locked(folder, "handoff.lock", blocking=True):
+            save_json(event_path, event)
     try:
         dispatch(folder, task, event, args.delivery_seconds)
     except (WatchError, OSError) as error:
@@ -658,21 +688,18 @@ def originating_attempt(state_dir):
 def hand_off(args):
     folder, task = originating_attempt(args.state_dir)
     if not task.get("defer_notify") or not task["route"]:
-        raise WatchError("Handoff requires an attempt registered with --defer-notify")
-    with locked(folder, "handoff.lock"):
+        raise WatchError("Handoff requires a deferred notification registration")
+    with locked(folder, "handoff.lock", blocking=True):
+        event_path = folder / "event.json"
+        if event_path.is_file():
+            event = read_json(event_path)
+            print(json.dumps({"state_dir": str(folder), "delivery": "terminal_recorded",
+                              "event_id": event["event_id"], "outcome": event["outcome"]}), flush=True)
+            return 0
         marker = folder / "handoff.json"
         previous = read_json(marker) if marker.is_file() else {}
         if not previous or (not args.early and not previous.get("verified_start")):
             save_json(marker, {"at": now(), "verified_start": not args.early})
-    # The monitor writes the event first and then checks the marker. Handoff
-    # writes the marker first and then checks the event. Either side can send.
-    event_path = folder / "event.json"
-    if event_path.is_file():
-        try:
-            state = dispatch(folder, task, read_json(event_path), args.delivery_seconds)
-        except WatchInUse:
-            state = "in_progress"
-        return int(state not in {"queued", "acknowledged", "planned_cancellation", "in_progress"})
     print(json.dumps({"state_dir": str(folder), "delivery": "enabled"}), flush=True)
     return 0
 
@@ -684,7 +711,7 @@ def expect_cancel(args):
     reason = args.reason.strip()
     if not reason:
         raise WatchError("A planned cancellation requires a reason")
-    with locked(folder, "handoff.lock"):
+    with locked(folder, "handoff.lock", blocking=True):
         if (folder / "event.json").is_file():
             raise WatchError("This attempt already has a terminal event")
         save_json(folder / "expected-cancel.json", {"job_id": args.job_id, "reason": reason, "at": now()})
@@ -696,12 +723,11 @@ def acknowledge(args):
     event = read_json(folder / "event.json")
     if args.event != event["event_id"]:
         raise WatchError("Event ID does not match")
-    with locked(folder, "ack.lock"):
-        receipt = folder / "received.json"
-        newly_received = not receipt.exists()
+    with locked(folder, "ack.lock", blocking=True):
+        newly_received = not has_receipt(folder, task, event)
         if newly_received:
-            save_json(receipt, {"thread": task.get("thread") or task["route"]["thread"],
-                                "event_id": args.event, "acknowledged_at": now()})
+            save_json(folder / "received.json", {"thread": task.get("thread") or task["route"]["thread"],
+                                                "event_id": args.event, "acknowledged_at": now()})
     print(json.dumps({"acknowledged": True, "first_ack": newly_received, "event_id": args.event}))
 
 
@@ -719,7 +745,8 @@ def arguments():
     registration = argparse.ArgumentParser(add_help=False)
     notification = registration.add_mutually_exclusive_group()
     notification.add_argument("--record-only", action="store_true", help="Save exit evidence for later review")
-    notification.add_argument("--defer-notify", action="store_true", help="Record evidence; enable delivery with handoff")
+    notification.add_argument("--defer-notify", dest="record_only", action="store_false",
+                              help="Require handoff before delivery (default)")
     registration.add_argument("--model-url", help="Optional HTTPS model endpoint to check before queueing")
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("probe", parents=[routes])
@@ -733,7 +760,8 @@ def arguments():
     slurm.add_argument("--wait-limit", type=int, default=0, help="Maximum seconds to watch, or 0 to wait for a terminal record")
     slurm.add_argument("--afterok-state-dir", help="State directory of this job's single direct Slurm afterok prerequisite")
     sub.add_parser("deliver", parents=[state, handoff])
-    arm = sub.add_parser("handoff", parents=[state, handoff], help="Enable delivery for a deferred attempt")
+    arm = sub.add_parser("handoff", parents=[state, handoff],
+                         help="Hand off a running attempt or report its recorded terminal event")
     arm.add_argument("--early", action="store_true", help="Hand off before the first verified progress")
     cancel = sub.add_parser("expect-cancel", parents=[state], help="Record an authorized Slurm cancellation")
     cancel.add_argument("--job-id", required=True)
