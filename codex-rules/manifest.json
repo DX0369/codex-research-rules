@@ -1,8 +1,8 @@
 {
-  "version": "2026-12-11.1",
+  "version": "2026-12-12.1",
   "files": {
-    "AGENTS.md": "9fe2919ba5f8a8e20f9e90ec493aa0a0003852c98f7ce9d5f1cf143d389fb33e",
-    "local-skills/codex-usage-review/SKILL.md": "f73b75cfa8a7ecc5cc5b673d74c0e1bace5594b5da65273498e2f727fb68a4ac",
+    "AGENTS.md": "e68ebaa18fd85a592ff29b26a60fbfe26bd7a4057c95157739fae876fcd40035",
+    "local-skills/codex-usage-review/SKILL.md": "fe51b50dfa611c7a7a081fde7631a375386f24248387466cd4f9f32b69d5bd69",
     "skills/audit-experiment-status/SKILL.md": "8942d48c8fcdc95985a44705798cd85565d4451e98fc5b008bd7768d348a9923",
     "skills/audit-experiment-status/agents/openai.yaml": "1d94858c29ae8fa26ae26516acb2842c7901a14a2f428f051556f4856c51a3d2",
     "skills/handoff-research-project/SKILL.md": "dd63ca4b5bdb89685af0641c39627d049c5ff37911575e7b3952b045bbe15f02",
