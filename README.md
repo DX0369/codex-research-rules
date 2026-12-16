@@ -30,6 +30,7 @@
 | 核对真实运行状态与结果覆盖 | [audit-experiment-status](codex-rules/skills/audit-experiment-status/SKILL.md) |
 | 托管远程长任务，终态回到原聊天 | [watch-research-run](codex-rules/skills/watch-research-run/SKILL.md) |
 | 让新聊天、另一台机器或合作者接手 | [handoff-research-project](codex-rules/skills/handoff-research-project/SKILL.md) |
+| 协调已有分工的科研会话，安排交付和阶段接续 | [coordinate-research-chats](codex-rules/skills/coordinate-research-chats/SKILL.md) |
 | 盘点和精简代码、测试、文档及产物 | [review-cleanup-candidates](codex-rules/skills/review-cleanup-candidates/SKILL.md) |
 | 复盘可访问的 Codex 使用记录，提取规则候选 | [codex-usage-review](codex-rules/local-skills/codex-usage-review/SKILL.md)，在本机使用 |
 
