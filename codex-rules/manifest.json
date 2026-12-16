@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-16.1",
+  "version": "2026-12-17.1",
   "files": {
-    "AGENTS.md": "290d2a5f3d07a63155ee689d51512bf3a08828a5f542412b54eb0b25bb1505aa",
+    "AGENTS.md": "7d7d9188efc0816b7adfb0fab99e4a209b901d81f0a76d1eda5e953ad67d76a0",
     "local-skills/codex-usage-review/SKILL.md": "fe51b50dfa611c7a7a081fde7631a375386f24248387466cd4f9f32b69d5bd69",
     "skills/audit-experiment-status/SKILL.md": "8942d48c8fcdc95985a44705798cd85565d4451e98fc5b008bd7768d348a9923",
     "skills/audit-experiment-status/agents/openai.yaml": "1d94858c29ae8fa26ae26516acb2842c7901a14a2f428f051556f4856c51a3d2",
