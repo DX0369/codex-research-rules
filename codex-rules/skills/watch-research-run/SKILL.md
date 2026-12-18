@@ -36,7 +36,9 @@ nohup "${watch_run[@]}" >"$watch_log" 2>&1 </dev/null &
 ## 启动验收与交接
 
 - 正式任务启动时登记退出记录，默认等待交接后才投递。启动排障、首步验收、继续跟跑和结果核对期间，由当前回合处理。短诊断、辅助探测和首轮检查使用现有记录或 `--record-only`。
-- 准备结束本轮时，核对真实作业状态。对已经结束的尝试按计划处理，记录结论或处置后用 `ack --state-dir "$attempt_dir" --event <事件ID>` 确认接手。对已验证启动、仍需跨回合托管的正式尝试，在最终回复前执行 `python3 "$watch_script" handoff --state-dir "$attempt_dir"`。要在排队或初始化时提前离开，可加 `--early`。任务组只交接仍需后台处理的正式分支。若 `handoff` 返回 `terminal_recorded`，在本轮读取对应的 `event.json` 并处理。
+- 准备结束本轮时，核对真实作业状态。对已经结束的尝试按计划处理，记录结论或处置后用 `ack --state-dir "$attempt_dir" --event <事件ID>` 确认接手。对已验证启动、仍需跨回合托管的正式尝试，在最终回复前执行 `python3 "$watch_script" handoff --state-dir "$attempt_dir"`。要在排队或初始化时提前离开，可加 `--early`。若 `handoff` 返回 `terminal_recorded`，在本轮读取对应的 `event.json` 并处理。
+- 按可独立验收的交付登记通知。为同一结果拆分的卡包、数组项或并行分片，各自保留进度、终态和失败证据，默认由整批监控在预期分片全部结算后通知负责会话一次。已有整批等待入口时，用 `run` 托管该入口。收到通知后核对覆盖、缺项和实际产物。预先约定且能启动独立下游工作的里程碑，可以单独通知。
+- 分片失败时，由负责会话按现有授权处理。影响整批交付、需要提前作决定的阻塞可及时通知一次。同一上游故障造成的终态和后续等待失败，归入同一条故障通知。
 - 已获授权并计划取消或替换 Slurm 作业时，在发出取消命令前，对每个确切作业执行 `python3 "$watch_script" expect-cancel --state-dir "$attempt_dir" --job-id "$job_id" --reason "<原因>"`。匹配的取消终态留档。已出现独立失败的作业或步骤按实际失败处理。
 
 `event.json` 保存终态，`handoff.json` 记录交接及启动验收状态。交接后，已有终态先留在服务器，等原聊天空闲时再投递。投递前核对事件回执。`delivery.json` 的 `queued` 表示已入队，`received.json` 表示原会话已接手。`planned_cancellation` 表示匹配已登记的取消，`covered_by_upstream` 指向统一处理的上游事件。聊天忙或后台暂不可用时，沿用默认 24 小时的退避等待。需要时脚本可启动已登记的官方后台。已交接事件到期后可在独立后台用 `deliver --state-dir <目录>` 补投。遇到 `uncertain` 或 `sending` 时先查记录，避免重复触发。包装器异常消失且缺少终态时，先审计实际作业。

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-18.2",
+  "version": "2026-12-18.3",
   "files": {
     "AGENTS.md": "d89908bb6e0aa9a01271339b3145969e64efcc8f293013531ec06c512eba5fad",
     "local-skills/codex-usage-review/SKILL.md": "fe51b50dfa611c7a7a081fde7631a375386f24248387466cd4f9f32b69d5bd69",
@@ -15,7 +15,7 @@
     "skills/review-research-topic/SKILL.md": "bfd9e99d46853cabcffb30eb690cde92f706670f4dd72a4cf27d8f0bfdba6807",
     "skills/update-research-project-state/SKILL.md": "8daa17cca3969f807f1da9bcfbcf02a9e1591424200215855b6bbb6cadb557cf",
     "skills/update-research-project-state/agents/openai.yaml": "ee6a5da925f32cafad3af8a5d100a2412bfd52c430864af393d8d20390c64330",
-    "skills/watch-research-run/SKILL.md": "765175c3b9e10d0bf7f91be905bb062382c72870df1cb025727eb0faea9a69bf",
+    "skills/watch-research-run/SKILL.md": "968422d17c08ee5a6813c294e8dedaf95e815cb712e08a0719752b78815167cc",
     "skills/watch-research-run/scripts/watch.py": "cb97c2cdb1a263f36c9b31957ca0ed57eeadb9fe87f24648a069a19cc62252bc"
   }
 }
