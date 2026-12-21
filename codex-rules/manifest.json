@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-20.1",
+  "version": "2026-12-21.1",
   "files": {
     "AGENTS.md": "d89908bb6e0aa9a01271339b3145969e64efcc8f293013531ec06c512eba5fad",
     "local-skills/codex-usage-review/SKILL.md": "fe51b50dfa611c7a7a081fde7631a375386f24248387466cd4f9f32b69d5bd69",
@@ -11,6 +11,7 @@
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
     "skills/prepare-research-run/SKILL.md": "77832059436e587b8c8dc32ec656f280115d196b8c2aaf14bb894cc7bec7dd7d",
     "skills/research-presentation/SKILL.md": "83fa97cb8c6a73c1e9a7e3357bce85411a33aeaee7082b99975430a12171ba4d",
+    "skills/research-writing/SKILL.md": "f89361b43f546870d122756cd163fce8b407d3dc3b57bbeb27da6a16a00413ca",
     "skills/review-cleanup-candidates/SKILL.md": "42b4eacba9c6a08f00a5a374d7e369106075afd1a2dbf758d73b223aadf27105",
     "skills/review-reproduction-feasibility/SKILL.md": "f728b8489b30695af459823dafde9a5902e52686f4dc004d7bf6a59edd98f083",
     "skills/review-research-topic/SKILL.md": "bfd9e99d46853cabcffb30eb690cde92f706670f4dd72a4cf27d8f0bfdba6807",

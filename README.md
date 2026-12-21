@@ -1,6 +1,6 @@
 # Codex 科研规则与技能
 
-面向科研开发和远程实验的一套 [AGENTS.md](codex-rules/AGENTS.md) 与 [Codex Skills](codex-rules/skills/)。减少过度防御、错误兜底和重复验证，帮助整理调研、数据版本与实验产物。支持多会话协作，接通通知后，远程任务结束可由原会话继续验收。 科研汇报提供逐页提纲、可编辑 PPTX 和旧稿修订流程。[科研汇报技能](codex-rules/skills/research-presentation/SKILL.md)
+面向科研开发和远程实验的一套 [AGENTS.md](codex-rules/AGENTS.md) 与 [Codex Skills](codex-rules/skills/)。减少过度防御、错误兜底和重复验证，帮助整理调研、数据版本与实验产物。支持多会话协作，接通通知后，远程任务结束可由原会话继续验收。 科研汇报提供逐页提纲、可编辑 PPTX 和旧稿修订流程。[科研汇报技能](codex-rules/skills/research-presentation/SKILL.md) 科研写作涵盖论文提纲、起草、改稿与审校。[科研写作技能](codex-rules/skills/research-writing/SKILL.md)
 
 安装前请按自己的项目核对几个默认约定。`PROJECT.md`、`PROJECT_STATE.md`、目录组织、中文和 `UTC+08:00` 是这套配置采用的约定。已有项目优先沿用自己的文档和目录，改动文档名时同步调整相关技能中的引用。正式训练的 SwanLab 规则可换成现有记录工具，续跑记录按实际平台调整。模型与推理等级也可按账号可用选项和额度调整。Plus 额度紧张时，可以降低推理等级、换用合适的模型，或删除 `Astra max` 的固定委托偏好。
 
