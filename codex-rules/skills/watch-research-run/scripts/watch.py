@@ -274,7 +274,15 @@ def wake_message(folder, event, verified_start):
     result = folder / "event.json"
     command = shlex.join(["python3", str(Path(__file__).resolve()), "ack", "--state-dir", str(folder),
                           "--event", event["event_id"]])
-    if event["outcome"] == "process_succeeded":
+    if event.get("batch_state") == "blocked":
+        headline = "整批等待发现需要处理的阻塞，请核对计划和运行记录。"
+    elif event.get("batch_state") == "ready":
+        headline = "整批已到约定交付点，等待结果验收。"
+    elif event.get("batch_state") == "failed":
+        headline = "整批尝试已结束，存在异常分片，等待核对。"
+    elif event.get("batch_state") == "unknown":
+        headline = "整批监控证据异常，请先核实作业和监控状态。"
+    elif event["outcome"] == "process_succeeded":
         headline = "任务已退出，等待结果验收。"
     elif event["outcome"] == "unknown":
         headline = "任务终态待核对。"
@@ -616,6 +624,76 @@ def wait_child(command):
     return {"outcome": outcome, "returncode": code}, 128 - code if code < 0 else code
 
 
+def batch_members(paths, folder, task):
+    """A fixed batch owns the only notification route. Its members only record."""
+    members = [Path(p).resolve(strict=True) for p in paths]
+    if len(set(members)) != len(members) or folder in members:
+        raise WatchError("Batch members and the batch state directory must be distinct")
+    for path in members:
+        child = read_json(path / "watch.json")
+        if (child["mode"] not in {"run", "slurm"} or child["route"] is not None
+                or child.get("thread") != task["thread"] or child["plan"] != task["plan"]):
+            raise WatchError(f"Expected a record-only attempt from this thread and plan: {path}")
+    return members
+
+
+def recorder_pending(path):
+    # A live recorder owns watch.lock until it publishes the terminal event.
+    # Never wait here: hand_off may already hold handoff.lock.
+    try:
+        with locked(path, "watch.lock"):
+            if not (path / "event.json").is_file():
+                raise WatchError(f"Recorder stopped without terminal evidence: {path}")
+    except WatchInUse:
+        return True
+    return False
+
+
+def member_event(path):
+    event_path = path / "event.json"
+    if not event_path.exists() and recorder_pending(path):
+        return None
+    event = read_json(event_path)
+    if event["outcome"] not in {"process_succeeded", "failed_or_stopped"}:
+        raise WatchError(f"Unconfirmed attempt outcome: {path}")
+    return {"event_id": event["event_id"], "outcome": event["outcome"]}
+
+
+def wait_batch(members, check, interval):
+    """Only a decision, settlement or loss of evidence ends the wait."""
+    pending = set(members)
+    results = {}
+    try:
+        while True:
+            if check:
+                # Explicit, read-only one-shot check. An ordinary exit code
+                # (including zero after a timer) cannot assert readiness.
+                status = subprocess.run(check, stdout=subprocess.PIPE, encoding="utf-8")
+                if status.returncode:
+                    raise WatchError(f"Batch check exited with status {status.returncode}")
+                state = status.stdout.strip()
+                if state == "ready":
+                    return {"batch_state": state, "outcome": "process_succeeded"}
+                if state == "blocked":
+                    return {"batch_state": state, "outcome": "failed_or_stopped"}
+                if state != "waiting":
+                    raise WatchError("Batch check must print waiting, ready or blocked")
+            else:
+                for path in list(pending):
+                    evidence = member_event(path)
+                    if evidence:
+                        results[str(path)] = evidence
+                        pending.remove(path)
+                if not pending:
+                    failed = any(e["outcome"] != "process_succeeded" for e in results.values())
+                    return {"batch_state": "failed" if failed else "ready", "members": results,
+                            "outcome": "failed_or_stopped" if failed else "process_succeeded"}
+            time.sleep(interval)
+    except (OSError, ValueError, KeyError, TypeError, WatchError) as error:
+        return {"batch_state": "unknown", "outcome": "unknown", "reason": str(error),
+                "members": results}
+
+
 def monitor(args, command):
     origin = origin_from(args)
     route = None if args.record_only else route_from(args)
@@ -633,6 +711,10 @@ def monitor(args, command):
                 "cwd": os.getcwd(), "job_id": getattr(args, "job_id", None), "model_url": args.model_url}
         if route is not None:
             task["defer_notify"] = True
+        if args.action == "batch":
+            members = batch_members(args.member or [], folder, task)
+            task.update(poll_seconds=args.poll_seconds, members=[str(p) for p in members],
+                        source="check" if args.check else "members")
         if args.action == "slurm":
             task["poll_seconds"] = args.poll_seconds
             if args.afterok_state_dir:
@@ -653,6 +735,9 @@ def monitor(args, command):
             save_json(task_path, task)
         if args.action == "run":
             evidence, code = wait_child(command)
+        elif args.action == "batch":
+            evidence = wait_batch(members, args.check, args.poll_seconds)
+            code = int(evidence["outcome"] != "process_succeeded")
         else:
             evidence = monitor_slurm(args.job_id, args.poll_seconds, args.wait_limit)
             code = int(evidence["outcome"] != "process_succeeded")
@@ -696,6 +781,7 @@ def hand_off(args):
             print(json.dumps({"state_dir": str(folder), "delivery": "terminal_recorded",
                               "event_id": event["event_id"], "outcome": event["outcome"]}), flush=True)
             return 0
+        recorder_pending(folder)
         marker = folder / "handoff.json"
         previous = read_json(marker) if marker.is_file() else {}
         if not previous or (not args.early and not previous.get("verified_start")):
@@ -753,6 +839,15 @@ def arguments():
     run = sub.add_parser("run", parents=[routes, state, handoff, registration])
     run.add_argument("--plan", required=True)
     run.add_argument("command", nargs=argparse.REMAINDER)
+    batch = sub.add_parser("batch", parents=[routes, state, handoff, registration],
+                           help="Wait for one delivery, not individual progress updates")
+    batch.add_argument("--plan", required=True)
+    batch.add_argument("--poll-seconds", type=int, default=60)
+    source = batch.add_mutually_exclusive_group(required=True)
+    source.add_argument("--member", action="append", metavar="DIR",
+                        help="One fixed record-only attempt directory, repeat for all members")
+    source.add_argument("--check", nargs=argparse.REMAINDER, metavar="COMMAND",
+                        help="Last option: read-only status command printing waiting, ready or blocked")
     slurm = sub.add_parser("slurm", parents=[routes, state, handoff, registration])
     slurm.add_argument("--plan", required=True)
     slurm.add_argument("--job-id", required=True)
@@ -791,6 +886,10 @@ def main():
             return hand_off(args)
         elif args.action == "expect-cancel":
             expect_cancel(args)
+        elif args.action == "batch":
+            if args.poll_seconds < 1 or args.check == []:
+                parser.error("batch requires a positive interval and non-empty member or check arguments")
+            return monitor(args, None)
         elif args.action == "run":
             command = args.command[1:] if args.command[:1] == ["--"] else args.command
             if not command:
