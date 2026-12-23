@@ -1,7 +1,7 @@
 {
-  "version": "2026-12-23.3",
+  "version": "2026-12-23.4",
   "files": {
-    "AGENTS.md": "a718970b5b8911ea3931f722ab1c3d30f49cefe36a255f0cbd7d969c286d201c",
+    "AGENTS.md": "fdd0b82ee8f0be400cfdfaa2452461cb2185dd05191321dfc5849a7fe8a7ba7a",
     "local-skills/codex-usage-review/SKILL.md": "fe51b50dfa611c7a7a081fde7631a375386f24248387466cd4f9f32b69d5bd69",
     "skills/audit-experiment-status/SKILL.md": "506e9194e57296b7e44f913450a1040936c8f1c159a0c1183bee15f272ff86f6",
     "skills/audit-experiment-status/agents/openai.yaml": "1d94858c29ae8fa26ae26516acb2842c7901a14a2f428f051556f4856c51a3d2",
@@ -9,7 +9,7 @@
     "skills/handoff-research-project/SKILL.md": "dd63ca4b5bdb89685af0641c39627d049c5ff37911575e7b3952b045bbe15f02",
     "skills/init-research-project-docs/SKILL.md": "9ace09d53862b96609cac678f09982b933f9ccd6c83dd1dbdf1e96ecdfb82b35",
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
-    "skills/prepare-research-run/SKILL.md": "41ad0843e5e01590374b142c5a1c64b9a0a9d2e58ebbb22cdbe85e8a37850e3d",
+    "skills/prepare-research-run/SKILL.md": "80614c3c5152e08e0c929d437fdb90c5b9d4d9091c5b1393f14d198d9a184d28",
     "skills/research-figures/SKILL.md": "19f69840e93367b05140db73b9dcc47b86ead280504a86cd2d2188b5c6f063fd",
     "skills/research-presentation/SKILL.md": "83fa97cb8c6a73c1e9a7e3357bce85411a33aeaee7082b99975430a12171ba4d",
     "skills/research-writing/SKILL.md": "c0dabad7b8c33b4417acce67c4f3255b75bdb58d2309b6ec64a820f9eb3c3ed0",
