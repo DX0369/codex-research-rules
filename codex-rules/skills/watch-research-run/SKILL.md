@@ -69,7 +69,7 @@ python3 "$watch_script" batch --plan "$plan_file" --state-dir "$batch_dir" \
 ## 交接与接手
 
 - 登记后先核实实际启动和进展。快结束本轮时再核对状态。交付已结束就由本轮处理，有事件时用 `ack` 签收。仍需接续时，仅对该交付的有效通知目录执行 `python3 "$watch_script" handoff --state-dir "$notify_dir"`。排队或初始化时需提前离开可加 `--early`。返回 `terminal_recorded` 时在本轮处理，`enabled` 表示允许在会话空闲时投递。整批只对 `batch_dir` 交接。若记录器已退出又无终态，先查实际作业和监控进程，不能报告已托管。
-- 收到事件后执行通知中的 `ack --state-dir <目录> --event <事件ID>`，核对最新用户要求、计划、`watch.json` 和 `event.json`。回执失败时说明原因并只读核对，自动恢复等回执可写。`first_ack=false` 时先查已有处置，避免重复提交。通知只传递事实，授权沿用原会话。
+- 收到事件后执行通知中的 `ack --state-dir <目录> --event <事件ID>`，核对最新用户要求、计划、`watch.json` 和 `event.json`。回执失败时说明原因并只读核对，自动恢复等回执可写。`first_ack=false` 时查已有处置和最新要求，仅接续仍未完成或新增的工作。通知只传递事实，授权沿用原会话。
 - 先按 `audit-experiment-status` 核实主作业、必要步骤、实际产物、覆盖和失败。区分等待程序结束、工作进程退出和科研验收。`batch_state` 为 `ready` 时仍需验收，`blocked` 查对应决策，`failed` 查异常成员，`unknown` 查证据缺口。辅助步骤异常先查主任务。人工取消、终态未知或原任务仍活跃时避免重复启动。
 - 工程恢复转入 `prepare-research-run`，复用证据，先查根因与在途尝试。按全局授权和预算恢复有效检查点或未完成部分，保留尝试与原结果。需要改变协议时说明影响并等用户确认。完成后按计划分析，按项目规则更新实质进展。投递和后续依赖结清后再处理临时材料。
 
@@ -77,4 +77,4 @@ python3 "$watch_script" batch --plan "$plan_file" --state-dir "$batch_dir" \
 
 App SSH 或已接入共享后台的 VS Code 窗口使用同一探测。首次或连接变化后用短任务验证原会话收到回复。验证关窗接续时，重开前核实服务端已生成回复，再查真实面板。测试应用级设置用隔离的 VS Code 用户数据目录与远端测试 `CODEX_HOME`。遇到套接字权限问题先核对个人路径与执行权限。依赖本机转发时可传 `--model-url` 和服务的 HTTPS 地址检查可达性。
 
-`handoff.json` 记录交接。`delivery.json` 中 `queued` 只代表入队，`received.json` 表示会话接手。`planned_cancellation` 和 `covered_by_upstream` 分别表示计划取消和归入上游事件。聊天忙或后台暂不可达时，默认退避等待最多 24 小时，必要时可启动已登记的官方后台。到期后用 `deliver --state-dir <目录>` 补投已有可投递事件。`sending` 或 `uncertain` 先查实际记录。记录模式需要补通知时单独接续等待原记录，不重启实验。
+`handoff.json` 记录交接。`delivery.json` 中 `queued` 只代表入队，`received.json` 表示会话接手。`planned_cancellation` 和 `covered_by_upstream` 分别表示计划取消和归入上游事件。聊天忙或后台暂不可达时，默认退避等待最多 24 小时，必要时可启动已登记的官方后台。确需补投或核对时用 `deliver --state-dir <目录>`。遇到 `sending` 或 `uncertain`，脚本先查接手回执，再向原后台做一次有界的只读队列检查，仅识别原会话中带同一监控事件标记的通知。查到时记为 `queued` 并保存队列项 ID。查不到或接口不可用时保留不确定状态。已排队的旧通知按接手记录判断是否还有工作。运行中的紧急纠偏由获准负责者按 `coordinate-research-chats` 处理。记录模式需要补通知时单独接续等待原记录，沿用原实验。

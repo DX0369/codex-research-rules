@@ -83,6 +83,10 @@ def thread_id(value):
         raise WatchError("An exact Codex thread UUID is required") from error
 
 
+def event_marker(event_id):
+    return f"[watch-research-run event {event_id}]"
+
+
 class AppServer:
     """Short JSON-RPC calls over the local app-server WebSocket socket."""
 
@@ -221,6 +225,27 @@ class AppServer:
             raise WatchError("Codex returned a different thread")
         return thread["status"]["type"]
 
+    def queued_event_ids(self, event):
+        prefix = event_marker(event["event_id"]) + " "
+        params = {"threadId": self.route["thread"], "limit": 100}
+        matches = []
+        # A positive match is useful even when a large queue needs more pages.
+        # No match only leaves the earlier delivery uncertain.
+        for _ in range(3):
+            page = self.request("thread/queue/list", params)
+            for item in page["data"]:
+                inputs = item["input"]
+                if (len(inputs) == 1 and inputs[0]["type"] == "text"
+                        and inputs[0]["text"].startswith(prefix)):
+                    queue_id = item["id"]
+                    if isinstance(queue_id, str) and queue_id and queue_id not in matches:
+                        matches.append(queue_id)
+            cursor = page.get("nextCursor")
+            if matches or not cursor:
+                break
+            params["cursor"] = cursor
+        return matches
+
 
 def origin_from(args):
     target = thread_id(args.thread)
@@ -293,7 +318,7 @@ def wake_message(folder, event, verified_start):
     else:
         headline = "任务异常退出，等待核对启动或运行状态。"
     return (
-        f"[watch-research-run event {event['event_id']}] {headline}"
+        f"{event_marker(event['event_id'])} {headline}"
         f"先运行 `{command}` 确认原会话接手，然后读取 {state}、{result} 和其中的 PLAN.md。"
         "回执写入失败时，报告原因并继续只读核对。"
         "按 watch-research-run 技能核实事实、权限和当前作业状态。"
@@ -341,6 +366,27 @@ def has_receipt(folder, task, event):
     return True
 
 
+def reconcile_queue(folder, task, event, prior):
+    if has_receipt(folder, task, event):
+        return "acknowledged"
+    try:
+        with AppServer(task["route"]) as server:
+            queue_ids = server.queued_event_ids(event)
+    except (WatchError, OSError, ValueError, KeyError, TypeError):
+        # Older backends may not expose the list API, and an empty queue
+        # might mean the item was already consumed.
+        queue_ids = []
+    if has_receipt(folder, task, event):
+        return "acknowledged"
+    if not queue_ids:
+        return "uncertain"
+    save_json(folder / "delivery.json", {
+        **prior, "state": "queued", "queue_id": queue_ids[0],
+        "queue_ids": queue_ids, "reconciled_at": now(),
+    })
+    return "queued"
+
+
 def queue_event(folder, task, event, verified_start):
     route = task["route"]
     delivery_path = folder / "delivery.json"
@@ -365,8 +411,9 @@ def queue_event(folder, task, event, verified_start):
         detail = (result.stderr or result.stdout).strip()[-1600:]
     except (OSError, subprocess.TimeoutExpired) as error:
         detail = str(error)
-    save_json(delivery_path, {"state": "uncertain", "at": now(), "detail": detail})
-    return "uncertain"
+    uncertain = {"state": "uncertain", "at": now(), "detail": detail}
+    save_json(delivery_path, uncertain)
+    return reconcile_queue(folder, task, event, uncertain)
 
 
 def delivery(folder, task, event, seconds):
@@ -388,7 +435,7 @@ def delivery(folder, task, event, seconds):
         if prior.get("state") in {"covered_by_upstream", "planned_cancellation"}:
             return prior["state"]
         if prior.get("state") in {"sending", "uncertain"}:
-            return "uncertain"
+            return reconcile_queue(folder, task, event, prior)
         queued = prior.get("state") == "queued"
         if not queued:
             cancellation = folder / "expected-cancel.json"
