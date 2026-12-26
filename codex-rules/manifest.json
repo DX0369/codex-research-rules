@@ -1,11 +1,11 @@
 {
-  "version": "2026-12-26.3",
+  "version": "2026-12-26.4",
   "files": {
-    "AGENTS.md": "146377304387a4565870d6f43d028df37d553660e8b6ed425c3bfb8117a8153c",
+    "AGENTS.md": "e27bed1868b50fc88c2ca4470094cf56aabe48d51be93b518a5d957545f1ba2f",
     "local-skills/codex-usage-review/SKILL.md": "008907269c4229728fcd29ea738a8070ab75fb5a7f5e560d3ee46bbf9bafa05f",
     "skills/audit-experiment-status/SKILL.md": "ffc5fd5195c52273fc802924dce53c7b88b374cc2f5a787413ee91788f34ae33",
     "skills/audit-experiment-status/agents/openai.yaml": "1d94858c29ae8fa26ae26516acb2842c7901a14a2f428f051556f4856c51a3d2",
-    "skills/coordinate-research-chats/SKILL.md": "6dad8dca004832c36a975b73a29d3c36690c13f05ca41ab78bb3b03442f4bf19",
+    "skills/coordinate-research-chats/SKILL.md": "91c6be516fded0be867420b8ab9131be668c1b859ed1eb7ff080c07082c5f344",
     "skills/handoff-research-project/SKILL.md": "d195cbda3cce82fbfa1b64bb4857889159bc22f6fa44736aec29945c9dc8c074",
     "skills/init-research-project-docs/SKILL.md": "33a11dca112a4d73cbab5eddcc05b3ac6de21bbecf76102b13073afba98d0ddc",
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
@@ -13,7 +13,7 @@
     "skills/research-figures/SKILL.md": "1cb2416a6ac5eb67b58bff6a1f3d120073f9bf6ea75530e95243782bfee077b1",
     "skills/research-presentation/SKILL.md": "83fa97cb8c6a73c1e9a7e3357bce85411a33aeaee7082b99975430a12171ba4d",
     "skills/research-writing/SKILL.md": "7a92cb66f9b663c1262a46cdb7ce1521ec78a621b55b85e7ff1efbf539d22f24",
-    "skills/review-cleanup-candidates/SKILL.md": "9413a5b20e6d124bf4c2428dccf275639668f3afe8693a96502685c1ff733646",
+    "skills/review-cleanup-candidates/SKILL.md": "6f123140d30a52489ca6a743c62eec0189fe36021947d090167ee26f8b971931",
     "skills/review-reproduction-feasibility/SKILL.md": "f728b8489b30695af459823dafde9a5902e52686f4dc004d7bf6a59edd98f083",
     "skills/review-research-topic/SKILL.md": "bfd9e99d46853cabcffb30eb690cde92f706670f4dd72a4cf27d8f0bfdba6807",
     "skills/update-research-project-state/SKILL.md": "175d24c80b7eaaafff76a450637bcac9fb4d58098ff73a6add04140ffdad3034",
