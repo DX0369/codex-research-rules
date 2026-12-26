@@ -416,7 +416,30 @@ def queue_event(folder, task, event, verified_start):
     return reconcile_queue(folder, task, event, uncertain)
 
 
-def delivery(folder, task, event, seconds):
+def recheck_blocker(folder, task, event, check):
+    """Revisit only an unsent, transient blocker. Never run a saved command."""
+    if not check:
+        raise WatchError("To resume this batch, supply the original read-only --check command")
+    latest = batch_check(check, timeout=max(60, task["poll_seconds"]))
+    if latest["batch_state"] == "blocked":
+        return None
+    with locked(folder, "ack.lock", blocking=True):
+        if has_receipt(folder, task, event):
+            return "acknowledged"
+        # Preserve the original observation. A different decision needs its own ID.
+        history = folder / "rechecks"
+        history.mkdir(mode=0o700, exist_ok=True)
+        save_json(history / (event["event_id"] + ".json"),
+                  {**event, "rechecked_at": now(), "next_state": latest["batch_state"]})
+        if latest["batch_state"] == "waiting":
+            save_json(folder / "delivery.json", {"state": "waiting", "at": now()})
+            (folder / "event.json").unlink()
+        else:
+            save_json(folder / "event.json", make_event(latest))
+    return "revised"
+
+
+def delivery(folder, task, event, seconds, check=None):
     route = task["route"]
     if route is None:
         return "recorded"
@@ -479,6 +502,11 @@ def delivery(folder, task, event, seconds):
                     if status == "idle" and task.get("model_url"):
                         check_model_route(task["model_url"])
                         status = server.thread_status()
+                    if status == "idle" and task.get("recheck") and event.get("batch_state") == "blocked":
+                        decision = recheck_blocker(folder, task, event, check)
+                        if decision:
+                            return decision
+                        status = server.thread_status()
                     if status == "idle":
                         return queue_event(folder, task, event, handoff.get("verified_start", False))
                     unavailable = f"Originating thread is {status}; waiting for idle"
@@ -508,16 +536,18 @@ def delivery(folder, task, event, seconds):
             retry_delay = min(retry_delay * 2, 120)
 
 
-def dispatch(folder, task, event, seconds):
+def dispatch(folder, task, event, seconds, check=None):
     report = {"event_id": event["event_id"], "state_dir": str(folder)}
     visited = {folder}
     while True:
         try:
-            state = delivery(folder, task, event, seconds)
+            state = delivery(folder, task, event, seconds, check)
         except WatchInUse:
             if len(visited) == 1:
                 raise
             state = "in_progress"
+        if state == "revised":
+            return state
         if state != "covered_by_upstream":
             break
         link = read_json(folder / "delivery.json")
@@ -706,25 +736,35 @@ def member_event(path):
     return {"event_id": event["event_id"], "outcome": event["outcome"]}
 
 
-def wait_batch(members, check, interval):
+def batch_check(command, timeout=None):
+    """Run a project-owned, read-only check. Do not copy its arguments to disk."""
+    try:
+        status = subprocess.run(command, stdout=subprocess.PIPE, encoding="utf-8", timeout=timeout)
+        if status.returncode:
+            raise WatchError(f"Batch check exited with status {status.returncode}")
+        state = status.stdout.strip()
+        if state == "waiting":
+            return {"batch_state": state}
+        if state in {"ready", "blocked"}:
+            return {"batch_state": state, "outcome": "process_succeeded" if state == "ready" else "failed_or_stopped"}
+        raise WatchError("Batch check must print waiting, ready or blocked")
+    except subprocess.TimeoutExpired:
+        reason = "Batch check timed out"
+    except (OSError, ValueError, WatchError) as error:
+        reason = str(error)
+    return {"batch_state": "unknown", "outcome": "unknown", "reason": reason, "members": {}}
+
+
+def wait_batch(members, check, interval, *, timeout=None):
     """Only a decision, settlement or loss of evidence ends the wait."""
     pending = set(members)
     results = {}
     try:
         while True:
             if check:
-                # Explicit, read-only one-shot check. An ordinary exit code
-                # (including zero after a timer) cannot assert readiness.
-                status = subprocess.run(check, stdout=subprocess.PIPE, encoding="utf-8")
-                if status.returncode:
-                    raise WatchError(f"Batch check exited with status {status.returncode}")
-                state = status.stdout.strip()
-                if state == "ready":
-                    return {"batch_state": state, "outcome": "process_succeeded"}
-                if state == "blocked":
-                    return {"batch_state": state, "outcome": "failed_or_stopped"}
-                if state != "waiting":
-                    raise WatchError("Batch check must print waiting, ready or blocked")
+                observation = batch_check(check, timeout)
+                if observation["batch_state"] != "waiting":
+                    return observation
             else:
                 for path in list(pending):
                     evidence = member_event(path)
@@ -739,6 +779,32 @@ def wait_batch(members, check, interval):
     except (OSError, ValueError, KeyError, TypeError, WatchError) as error:
         return {"batch_state": "unknown", "outcome": "unknown", "reason": str(error),
                 "members": results}
+
+
+def record_event(folder, evidence):
+    event = make_event(evidence)
+    with locked(folder, "handoff.lock", blocking=True):
+        save_json(folder / "event.json", event)
+    return event
+
+
+def rechecked_batch(folder, task, check, seconds):
+    """Keep watch.lock across rechecks so the same owner continues monitoring."""
+    path = folder / "event.json"
+    interval = task["poll_seconds"]
+    while True:
+        if path.is_file():
+            event = read_json(path)
+        else:
+            if not check:
+                raise WatchError("The original read-only --check command is required to resume polling")
+            evidence = wait_batch([], check, interval, timeout=max(60, interval))
+            event = record_event(folder, evidence)
+        state = dispatch(folder, task, event, seconds, check)
+        if state != "revised":
+            return state, int(event["outcome"] != "process_succeeded")
+        if not path.is_file():
+            time.sleep(interval)
 
 
 def monitor(args, command):
@@ -762,6 +828,8 @@ def monitor(args, command):
             members = batch_members(args.member or [], folder, task)
             task.update(poll_seconds=args.poll_seconds, members=[str(p) for p in members],
                         source="check" if args.check else "members")
+            if args.recheck:
+                task["recheck"] = True
         if args.action == "slurm":
             task["poll_seconds"] = args.poll_seconds
             if args.afterok_state_dir:
@@ -780,6 +848,9 @@ def monitor(args, command):
             task = saved
         else:
             save_json(task_path, task)
+        if task.get("recheck"):
+            _, code = rechecked_batch(folder, task, args.check, args.delivery_seconds)
+            return code
         if args.action == "run":
             evidence, code = wait_child(command)
         elif args.action == "batch":
@@ -788,10 +859,7 @@ def monitor(args, command):
         else:
             evidence = monitor_slurm(args.job_id, args.poll_seconds, args.wait_limit)
             code = int(evidence["outcome"] != "process_succeeded")
-        event = make_event(evidence)
-        # Serialize the terminal record with handoff's check for an existing event.
-        with locked(folder, "handoff.lock", blocking=True):
-            save_json(event_path, event)
+        event = record_event(folder, evidence)
     try:
         dispatch(folder, task, event, args.delivery_seconds)
     except (WatchError, OSError) as error:
@@ -802,8 +870,13 @@ def monitor(args, command):
 def replay(args):
     folder = Path(args.state_dir).resolve(strict=True)
     task = read_json(folder / "watch.json")
-    event = read_json(folder / "event.json")
-    state = dispatch(folder, task, event, args.delivery_seconds)
+    if task.get("recheck"):
+        with locked(folder, "watch.lock"):
+            state, _ = rechecked_batch(folder, task, args.check, args.delivery_seconds)
+    else:
+        if args.check is not None:
+            raise WatchError("deliver --check requires a batch registered with --recheck")
+        state = dispatch(folder, task, read_json(folder / "event.json"), args.delivery_seconds)
     return int(state not in {"queued", "acknowledged"})
 
 
@@ -853,10 +926,10 @@ def expect_cancel(args):
 
 def acknowledge(args):
     folder, task = originating_attempt(args.state_dir)
-    event = read_json(folder / "event.json")
-    if args.event != event["event_id"]:
-        raise WatchError("Event ID does not match")
     with locked(folder, "ack.lock", blocking=True):
+        event = read_json(folder / "event.json")
+        if args.event != event["event_id"]:
+            raise WatchError("Event ID does not match")
         newly_received = not has_receipt(folder, task, event)
         if newly_received:
             save_json(folder / "received.json", {"thread": task.get("thread") or task["route"]["thread"],
@@ -890,6 +963,8 @@ def arguments():
                            help="Wait for one delivery, not individual progress updates")
     batch.add_argument("--plan", required=True)
     batch.add_argument("--poll-seconds", type=int, default=60)
+    batch.add_argument("--recheck", action="store_true",
+                       help="Recheck transient blockers before sending, then keep watching if resolved")
     source = batch.add_mutually_exclusive_group(required=True)
     source.add_argument("--member", action="append", metavar="DIR",
                         help="One fixed record-only attempt directory, repeat for all members")
@@ -901,7 +976,9 @@ def arguments():
     slurm.add_argument("--poll-seconds", type=int, default=SLURM_POLL_SECONDS)
     slurm.add_argument("--wait-limit", type=int, default=0, help="Maximum seconds to watch, or 0 to wait for a terminal record")
     slurm.add_argument("--afterok-state-dir", help="State directory of this job's single direct Slurm afterok prerequisite")
-    sub.add_parser("deliver", parents=[state, handoff])
+    deliver = sub.add_parser("deliver", parents=[state, handoff])
+    deliver.add_argument("--check", nargs=argparse.REMAINDER, metavar="COMMAND",
+                         help="Original read-only check to resume a stopped --recheck batch")
     arm = sub.add_parser("handoff", parents=[state, handoff],
                          help="Hand off a running attempt or report its recorded terminal event")
     arm.add_argument("--early", action="store_true", help="Hand off before the first verified progress")
@@ -934,6 +1011,8 @@ def main():
         elif args.action == "expect-cancel":
             expect_cancel(args)
         elif args.action == "batch":
+            if args.recheck and (not args.check or args.record_only):
+                parser.error("--recheck requires a notifying batch with --check")
             if args.poll_seconds < 1 or args.check == []:
                 parser.error("batch requires a positive interval and non-empty member or check arguments")
             return monitor(args, None)
