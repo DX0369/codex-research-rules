@@ -1,24 +1,24 @@
 {
-  "version": "2026-12-25.2",
+  "version": "2026-12-26.1",
   "files": {
     "AGENTS.md": "66fc8d3f743ce71d6cc97766fcab8b9d13ac226822ca993d18647b2ae76a8ce6",
-    "local-skills/codex-usage-review/SKILL.md": "f96b057e039910eded42ce62478f2e235f66c709e85c5d1ff045645f0c942b49",
+    "local-skills/codex-usage-review/SKILL.md": "93f3dece37862e2ec3970ee1ea31b0a04b9b4faeaae4248f4a8b53b490453715",
     "skills/audit-experiment-status/SKILL.md": "cbc5167382be013e0691feac456fb08dcaccd160a2fc248b81d3f73648df5050",
     "skills/audit-experiment-status/agents/openai.yaml": "1d94858c29ae8fa26ae26516acb2842c7901a14a2f428f051556f4856c51a3d2",
-    "skills/coordinate-research-chats/SKILL.md": "3ec310e95dfd2a30f2b21534078ed5b2aec556d919d0aac5ecab76e25d0850b1",
+    "skills/coordinate-research-chats/SKILL.md": "1ddd0a48279fe8ffa591fb29201a7d75ac6c0c1680952d9bd9d8635abea7e417",
     "skills/handoff-research-project/SKILL.md": "d195cbda3cce82fbfa1b64bb4857889159bc22f6fa44736aec29945c9dc8c074",
     "skills/init-research-project-docs/SKILL.md": "33a11dca112a4d73cbab5eddcc05b3ac6de21bbecf76102b13073afba98d0ddc",
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
-    "skills/prepare-research-run/SKILL.md": "34d724f394f045b91c0bc240aa01ed36668ba427b7e7564138b6cae27d0dd9fb",
-    "skills/research-figures/SKILL.md": "66854c0f202403bc2b7e030a393ffd0ffebed6b5bfc5adc57dd784f903718c9f",
+    "skills/prepare-research-run/SKILL.md": "1c0a2e695f75ffd8add6799f900de61667f51d1454725cd78fa6214c4a73c606",
+    "skills/research-figures/SKILL.md": "1cb2416a6ac5eb67b58bff6a1f3d120073f9bf6ea75530e95243782bfee077b1",
     "skills/research-presentation/SKILL.md": "83fa97cb8c6a73c1e9a7e3357bce85411a33aeaee7082b99975430a12171ba4d",
-    "skills/research-writing/SKILL.md": "c58cc099bd62ab5c44876ede6b0efe18dff5886d2106be3fcd53d42d9256aa22",
+    "skills/research-writing/SKILL.md": "7a92cb66f9b663c1262a46cdb7ce1521ec78a621b55b85e7ff1efbf539d22f24",
     "skills/review-cleanup-candidates/SKILL.md": "d966cd876c381c0c10bf984a46754108a70ac9e14399c6b6afed78bd3fa675af",
     "skills/review-reproduction-feasibility/SKILL.md": "f728b8489b30695af459823dafde9a5902e52686f4dc004d7bf6a59edd98f083",
     "skills/review-research-topic/SKILL.md": "bfd9e99d46853cabcffb30eb690cde92f706670f4dd72a4cf27d8f0bfdba6807",
     "skills/update-research-project-state/SKILL.md": "b3004902138a1e438e348b301270a3a0af8b72665a5589509671e3bbc388dd59",
     "skills/update-research-project-state/agents/openai.yaml": "ee6a5da925f32cafad3af8a5d100a2412bfd52c430864af393d8d20390c64330",
-    "skills/watch-research-run/SKILL.md": "3bb94173fc46a5c70bddd0cbf65cd2106b3ef8148750bbd80940dae2d747da07",
+    "skills/watch-research-run/SKILL.md": "0075236353558fdb50150e39d752d9433e44578c25046bf79c9a63796941a4df",
     "skills/watch-research-run/scripts/watch.py": "0e42853a42325290fcca76dc2f8a04768b67e071661c9261a029fe942be2e8f2"
   }
 }
