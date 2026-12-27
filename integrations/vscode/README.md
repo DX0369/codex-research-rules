@@ -36,11 +36,10 @@ New-Item -ItemType Directory -Force -Path $bin | Out-Null
 
 ## 探测与复验
 
-在重开的窗口里打开要接收通知的原聊天，让它执行以下命令。
+在重开的远端窗口里打开要接收通知的原聊天，让 Codex 找到当前会话实际加载的 `watch-research-run/SKILL.md`。从该文件所在的技能目录执行下面的探测，个人安装、项目安装和自定义 `CODEX_HOME` 都使用这份脚本。
 
 ```sh
-watch_script="${CODEX_HOME:-$HOME/.codex}/skills/watch-research-run/scripts/watch.py"
-python3 "$watch_script" probe
+python3 ./scripts/watch.py probe
 ```
 
 从结果核对当前聊天 ID 和目标后台。看到 `idle` 或 `active` 后，再做一次短任务的登记、交接和终态回执检查。看到 `notLoaded` 时，先确认窗口已走启动器，并在重载后的面板打开原聊天。只重载窗口时，旧聊天可能还没有载入。VS Code 扩展升级或入口变更后，复用这个验收。

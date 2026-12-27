@@ -1,57 +1,46 @@
 # Codex 科研规则与技能
 
-一套在实际科研项目中持续迭代的 [AGENTS.md](codex-rules/AGENTS.md) 和 [Codex Skills](codex-rules/skills/)，覆盖文献调研、代码实现、实验运行、论文写作、制图与汇报。
+一套在机器学习和大模型研究中持续迭代的 [AGENTS.md](codex-rules/AGENTS.md) 和 [Codex Skills](codex-rules/skills/)。从查文献、设计对照、写代码和跑实验，到解释结果、写论文与做汇报，都可以按需使用。
 
-全局规则约定 Codex 如何写代码、组织文件和判断实验结果。技能可以按需使用，例如接着上次的调研补查新论文，或让原会话在远程训练结束后继续验收。
+你决定研究目标、关键取舍和资源边界。Codex 负责把目标拆成能验收的工作，在授权内优化实现、处理故障和接续实验。规则强调少做重复验证，避免用默认值掩盖缺测，保持代码、数据版本与实验产物清晰可追溯。
 
-## 有哪些功能
+## 按研究问题选择入口
 
-| 场景 | 功能 |
+| 现在要解决什么 | 可以交给 Codex 的工作 |
 |---|---|
-| [科研编程](codex-rules/AGENTS.md) | 减少过度防御、错误兜底和重复验证。正常执行与故障恢复共用核心逻辑。 |
-| [项目管理](codex-rules/skills/init-research-project-docs/SKILL.md) | 组织代码、数据、模型和实验产物，维护项目说明与[研究进展](codex-rules/skills/update-research-project-state/SKILL.md)，[清理前核对文件用途](codex-rules/skills/review-cleanup-candidates/SKILL.md)。 |
-| [文献调研](codex-rules/skills/review-research-topic/SKILL.md) | 整理论文、参考实现和已有结论，针对尚未解决的问题补查文献，评估[复现可行性](codex-rules/skills/review-reproduction-feasibility/SKILL.md)。 |
-| [实验设计与运行](codex-rules/skills/prepare-research-run/SKILL.md) | 明确实验协议、对照条件和验收标准。按整批耗时与资源消耗选择训练、推理和数据生成配置，支持断点恢复。 |
-| [多会话协作](codex-rules/skills/coordinate-research-chats/SKILL.md) | 总控协调依赖和共享资源，每项交付由一位负责人推进、排障和首次验收。 |
-| [长任务托管](codex-rules/skills/watch-research-run/SKILL.md) | 跟踪 Linux 后台任务和 Slurm 作业。接通通知后，在整批任务可验收或故障需要干预时自动唤醒原会话。 |
-| [实验审计](codex-rules/skills/audit-experiment-status/SKILL.md)与[交接](codex-rules/skills/handoff-research-project/SKILL.md) | 核对实际进度、样本覆盖、失败记录和产物有效性，整理接手所需的证据与下一步。 |
-| [论文写作](codex-rules/skills/research-writing/SKILL.md) | 从研究问题和实验证据组织论文主线，起草和修订正文、附录及审稿回复。 |
-| [科研制图](codex-rules/skills/research-figures/SKILL.md) | 设计和审阅数据图、方法示意图、图文摘要与结果表，在实际刊登尺寸下检查可读性。 |
-| [科研汇报](codex-rules/skills/research-presentation/SKILL.md) | 准备论文分享和组会汇报，制作逐页提纲、可编辑 PPTX 和讲稿，也可沿用旧稿局部修改。 |
+| 这个方向值得做吗 | 复用已有[调研](codex-rules/skills/review-research-topic/SKILL.md)，补查关键证据，判断[复现条件](codex-rules/skills/review-reproduction-feasibility/SKILL.md)。 |
+| 怎样尽快得到可信结果 | 从关键假设倒推[实验计划与运行](codex-rules/skills/prepare-research-run/SKILL.md)，写清对照、代码入口、资源、恢复与验收条件。 |
+| 实验完成了吗 | [审计运行和产物](codex-rules/skills/audit-experiment-status/SKILL.md)，分别核对作业状态、样本覆盖与结果有效性。 |
+| 提升来自哪里，还值得继续吗 | [分析科研结果](codex-rules/skills/analyze-research-results/SKILL.md)，比较收益与退化，判断证据能支持的结论，提出下一步取舍。 |
+| 怎样把发现讲清楚 | 组织[论文与审稿回复](codex-rules/skills/research-writing/SKILL.md)，设计[图表](codex-rules/skills/research-figures/SKILL.md)，准备[可编辑的科研汇报](codex-rules/skills/research-presentation/SKILL.md)。 |
 
-## 安装与更新
+沿用已有项目结构，也可以[初始化项目文档](codex-rules/skills/init-research-project-docs/SKILL.md)、[更新当前进展](codex-rules/skills/update-research-project-state/SKILL.md)、[审查清理与重构需求](codex-rules/skills/review-cleanup-candidates/SKILL.md)或[交接项目](codex-rules/skills/handoff-research-project/SKILL.md)。
 
-在要使用 Codex 的环境中，把下面整段发给 Coding Agent。
+长期项目可按成果[协调多个会话](codex-rules/skills/coordinate-research-chats/SKILL.md)。[长任务托管](codex-rules/skills/watch-research-run/SKILL.md)支持 Slurm 和普通 Linux 进程。接通回调并完成交接后，整批可验收或遇到需要干预的阻塞时，原会话可以接着处理。接入见 [Codex App SSH](https://learn.chatgpt.com/docs/remote-connections#connect-to-an-ssh-host) 和 [VS Code Remote-SSH](integrations/vscode/README.md)。
+
+## 交给 Coding Agent 安装或更新
+
+在使用 Codex 的环境中发送下面这段话。按需把第二行改成“仅安装全局规则”或“仅安装指定技能”，并列出技能名。首次体验只需 `analyze-research-results`。
 
 ```text
-请安装或更新 https://github.com/DX0369/codex-research-rules 中的科研规则和技能。
+请安装或更新仓库 https://github.com/DX0369/codex-research-rules 中的科研规则和技能。默认用 main，我指定标签或提交时用指定版本。
+安装范围为整套全局规则和通用技能。
 
-1. 获取 main 分支的最新版本。如果我指定了标签或提交，使用指定版本。
-2. 确认当前环境实际使用的个人 CODEX_HOME，默认是 ~/.codex。修改已有规则或技能前，先将受影响的文件备份到技能目录之外。
-3. 将 codex-rules/AGENTS.md 安装为 CODEX_HOME/AGENTS.md。已有规则时保留个人定制，合并相容内容，避免重复追加。
-4. 将 codex-rules/skills/ 下的各个技能目录完整安装到 CODEX_HOME/skills/，包括脚本。更新时保留个人修改。仅在我需要本机会话复盘时，额外安装 codex-rules/local-skills/codex-usage-review/。
-5. 核对项目目录、实验记录工具、模型和推理等级是否适合当前环境。遇到无法合并的冲突时，保留原文件，完成其余安装并列出待确认项。
-6. 回读安装结果，告诉我版本、安装位置、已安装或更新的技能和待调整的配置。如有备份，说明位置和恢复方法。
+1. 确认当前环境、实际 CODEX_HOME 和 Codex 能发现的规则及技能目录。只改所选范围。变更前把受影响的旧文件备份到加载目录之外。
+2. 选装全局规则时，把 codex-rules/AGENTS.md 合并到 CODEX_HOME/AGENTS.md，保留个人定制，避免重复追加。若 AGENTS.override.md 优先加载，保留它并说明影响。
+3. 选装技能时，从 codex-rules/skills/ 完整复制所选目录，包括脚本。更新已有安装时沿用实际加载位置，避免同名重复。新装个人技能优先使用 ~/.agents/skills/，仅限指定项目时使用该项目的 .agents/skills/。保留个人修改。
+4. 仅在我需要本机会话复盘时，额外安装 codex-rules/local-skills/codex-usage-review/。不能安全合并的冲突保留原件，继续其余安装。
+5. 回读文件，核实实际可发现的入口，说明版本、位置、所选技能、备份和恢复方式，以及尚待确认或需新会话验证的事项。
 ```
 
-**安装前可按项目调整默认约定。** 仓库使用中文、`UTC+08:00`、`PROJECT.md` 和 `PROJECT_STATE.md`，正式训练默认用 SwanLab。已有项目可沿用自己的目录、文档和记录工具，并同步调整相关规则和技能。子 Agent 的模型与推理等级偏好可按账号支持情况和额度调整或删除。外部服务沿用自己的凭据管理方式，私有配置不要提交到公开仓库。
+[全局规则](codex-rules/AGENTS.md)末节集中说明本仓库的默认配置。安装前可按团队情况调整中文、`UTC+08:00`、项目文档名与目录、SwanLab、模型与推理等级、下载限制和镜像。保留已有项目约定，换用其他记录工具时一并调整续跑方式。私有凭据留在自己的环境中。参见官方[规则加载顺序](https://learn.chatgpt.com/docs/agent-configuration/agents-md)与[技能目录](https://learn.chatgpt.com/docs/build-skills)。
 
-## 使用示例
+## 第一次试用
 
-**开展实验**
+在能看到新技能的会话里发送下面的请求。只用题面数据，无需 GPU、实验服务或远程服务器。
 
-> 帮我制定实验计划，说明要改哪些代码、文件怎么组织、实验怎么跑，以及如何验证最终结果。
+> 请用 $analyze-research-results 分析同一批 100 道题的结果。A 和 B 都对 60 道，只有 A 对 8 道，只有 B 对 12 道，两者都错 20 道。B 新增答对的 12 道中，有 10 道是 A 耗尽了生成预算。B 的收益来自哪里？能否据此说它的推理能力更强？只分析已有结果。
 
-**托管远程任务**
+可以检查回答是否同时解释了新增的 12 道、退化的 8 道和净增的 4 道，以及为什么这些数据还不足以把提升归因于推理能力。
 
-> 按已确认的协议、资源和预算启动训练，用 watch-research-run 托管。分片进度只做记录。遇到工程故障，在授权范围内修复并恢复。整批结束后回到这个会话验收和分析结果。
-
-**多会话协作**
-
-> 你作为总控，按现有分工把任务分发给各会话。确认接手后结束本轮，由各负责人跟踪进度并完成首次验收。遇到跨组阻塞或需要统一判断时再通知你。
-
-**论文写作与制图**
-
-> 根据已有实验结果梳理论文主线，说明各项实验分别支持什么结论，规划各节内容和核心图表，明确正文与附录的分工。
-
-远程任务自动唤醒需要接入能访问原会话的 Codex 后台。参见 [Codex App SSH](https://learn.chatgpt.com/docs/remote-connections#connect-to-an-ssh-host)、[VS Code Remote-SSH 接入](integrations/vscode/README.md) 和 [长任务托管技能](codex-rules/skills/watch-research-run/SKILL.md)。
+准备自己的实验时，也可以直接说“根据已有结果，找出最能改变判断的对照，说明代码怎么改、实验怎么跑、怎样验收。先给计划。”
