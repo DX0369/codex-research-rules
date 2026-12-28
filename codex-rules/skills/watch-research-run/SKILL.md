@@ -17,7 +17,7 @@ description: 用于用户要求的长任务托管、结束通知或已授权的�
 
 ## 接入与登记
 
-以下命令在目标 Linux 上执行，需要 Python 3.8 或更新版本。`watch_script` 为本技能 `scripts/watch.py` 的绝对路径，`plan_file` 指向已有计划，状态目录使用绝对路径。脚本在前台运行，交给实际环境可用的项目启动器、`screen`、`nohup`、`setsid` 或用户级 systemd 持有，按原计划保留日志。
+以下命令在目标 Linux 上执行，需要 Python 3.8 或更新版本。`watch_script` 为本技能 `scripts/watch.py` 的绝对路径，`plan_file` 指向已有计划，状态目录使用绝对路径。脚本在前台运行，交给实际环境可用的项目启动器、`screen`、`nohup`、`setsid` 或用户级 systemd 持有，按原计划保留日志。需要在整个作业或启动单元退出后仍能通知时，由该退出范围之外的后台程序持有观察者。Slurm 可由外部监控读取调度终态。普通进程可用独立后台的整批监控观察记录器或读取项目状态。
 
 1. 需要自动唤醒时，在负责会话执行 `python3 "$watch_script" probe`。核对返回的线程 ID 和后台，`idle` 或 `active` 可用。需要唤醒而探测失败时，在正式启动前说明原因，确认可接手的会话或由用户接受只记终态。只记录时用 `--record-only`，无需探测投递能力。
 2. 使用实际 `CODEX_HOME`、可用 CLI 和 `CODEX_THREAD_ID`。启动器会清理环境时显式传入已确认的 `--thread`、`--socket` 或 `--codex`。只记录也需准确的线程 ID。登记后回读 `watch.json` 的计划、线程、模式、作业标识与 `route`。记录模式的 `route` 为 `null`，重连不会自动补上通知。
@@ -73,7 +73,7 @@ python3 "$watch_script" batch --plan "$plan_file" --state-dir "$batch_dir" \
 
 ## 交接与接手
 
-- 登记后先核实实际启动和进展。快结束本轮时再核对交付状态、监控和接续程序。交付已结束就由本轮处理，有事件时用 `ack` 签收。仍需接续时，仅对该交付的有效通知目录执行 `python3 "$watch_script" handoff --state-dir "$notify_dir"`。排队或初始化时需提前离开可加 `--early`。返回 `terminal_recorded` 时在本轮处理，`enabled` 表示允许在会话空闲时投递。整批只对 `batch_dir` 交接。记录器已退出又无终态时，先查实际作业和监控进程，不能报告已托管。
+- 登记后先核实实际启动和进展。快结束本轮时再核对交付状态、监控和接续程序。需要覆盖整个启动单元退出时，确认观察者可以独立接续。交付已结束就由本轮处理，有事件时用 `ack` 签收。仍需接续时，仅对该交付的有效通知目录执行 `python3 "$watch_script" handoff --state-dir "$notify_dir"`。排队或初始化时需提前离开可加 `--early`。返回 `terminal_recorded` 时在本轮处理，`enabled` 表示允许在会话空闲时投递。整批只对 `batch_dir` 交接。记录器已退出又无终态时，先查实际作业和监控进程，不能报告已托管。
 - 收到事件后执行通知中的 `ack --state-dir <目录> --event <事件ID>`，核对最新用户要求、计划、`watch.json` 和 `event.json`。回执失败时说明原因并只读核对，自动恢复等回执可写。`first_ack=false` 时查已有处置和最新要求，仅接续仍未完成或新增的工作。通知只传递事实，授权沿用原会话。
 - 先核实主作业、必要步骤、实际产物、覆盖和失败。区分等待程序结束、工作进程退出和科研验收。`batch_state` 为 `ready` 时仍需验收，`blocked` 查对应决策，`failed` 查异常成员，`unknown` 查证据缺口。需要详细验收时可用 `audit-experiment-status`。辅助步骤异常先查主任务。人工取消、终态未知或原任务仍活跃时避免重复启动。
 - 工程恢复先核对根因、有效进度、在途尝试和剩余预算，按原授权只接续未完成的部分。需要准备或重提时可用 `prepare-research-run`。按计划验收后，若还需解释结果，直接复用证据分析。实质进展按项目约定更新。投递和后续依赖结清后再处理临时材料。
