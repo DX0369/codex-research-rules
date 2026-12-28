@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-27.3",
+  "version": "2026-12-28.1",
   "files": {
     "AGENTS.md": "f2705e3b2f6c3aca0a8900a2fc3bd1c68399baa32c906e9d37f112673cbbe471",
     "local-skills/codex-usage-review/SKILL.md": "8e43cfde1ab70bb0ecffb78f188e59c78b24cd50fa09f14b8752a531104eccdf",
@@ -10,7 +10,7 @@
     "skills/handoff-research-project/SKILL.md": "958ebff71b34768eee5e599a5ea31d3824be46042b71621d272d09be3df03f80",
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
     "skills/init-research-project-docs/SKILL.md": "b38de014381bc1773dc35450c6812b75c4fa05cbc7aed4fd22ed1bdd795407d3",
-    "skills/prepare-research-run/SKILL.md": "f209a95fa36352fcc114c609cf75eea0dd527058d77a1e5970456b54259b3c6f",
+    "skills/prepare-research-run/SKILL.md": "fd98792ecbc36c5c2c5a6398adac2e1ca6604c2a323da77de1876433111bf98f",
     "skills/research-figures/SKILL.md": "1cb2416a6ac5eb67b58bff6a1f3d120073f9bf6ea75530e95243782bfee077b1",
     "skills/research-presentation/SKILL.md": "83fa97cb8c6a73c1e9a7e3357bce85411a33aeaee7082b99975430a12171ba4d",
     "skills/research-writing/SKILL.md": "07970ecdc3a40322ef3d680cb03f3b1eef1409abcca631629a6fb63e2768b93d",
