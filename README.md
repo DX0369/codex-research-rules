@@ -1,6 +1,6 @@
 # Codex 科研规则与技能
 
-一套在机器学习和大模型研究中持续迭代的 [AGENTS.md](codex-rules/AGENTS.md) 和 [Codex Skills](codex-rules/skills/)。从查文献、设计对照、写代码和跑实验，到解释结果、写论文与做汇报，都可以按需使用。
+一套在机器学习和大模型研究中持续迭代的 [AGENTS.md](codex-rules/AGENTS.md) 和 [Codex Skills](codex-rules/skills/)。从读论文、选题、查文献、设计对照、写代码和跑实验，到解释结果、写论文与做汇报，都可以按需使用。
 
 你决定研究目标、关键取舍和资源边界。Codex 负责把目标拆成能验收的工作，在授权内优化实现、处理故障和接续实验。规则强调少做重复验证，避免用默认值掩盖缺测，保持代码、数据版本与实验产物清晰可追溯。
 
@@ -8,15 +8,19 @@
 
 | 现在要解决什么 | 可以交给 Codex 的工作 |
 |---|---|
-| 这个方向值得做吗 | 复用已有[调研](codex-rules/skills/review-research-topic/SKILL.md)，补查关键证据，判断[复现条件](codex-rules/skills/review-reproduction-feasibility/SKILL.md)。 |
+| 这篇论文的关键思想是什么 | [精读论文](codex-rules/skills/paper-reading/SKILL.md)，用实例解释机制和关键证据，判断哪些经验可以迁移。 |
+| 别人已经做到了哪里 | 复用已有[调研](codex-rules/skills/review-research-topic/SKILL.md)，按实际做法查找先例，核对[复现条件](codex-rules/skills/review-reproduction-feasibility/SKILL.md)。 |
+| 这个问题值得投入吗 | [比较选题与方案](codex-rules/skills/review-research-idea/SKILL.md)，看最强替代方案还留下什么问题，估计检验关键假设的成本。 |
 | 怎样尽快得到可信结果 | 从关键假设倒推[实验计划与运行](codex-rules/skills/prepare-research-run/SKILL.md)，写清对照、代码入口、资源、恢复与验收条件。 |
 | 实验完成了吗 | [审计运行和产物](codex-rules/skills/audit-experiment-status/SKILL.md)，分别核对作业状态、样本覆盖与结果有效性。 |
 | 提升来自哪里，还值得继续吗 | [分析科研结果](codex-rules/skills/analyze-research-results/SKILL.md)，比较收益与退化，判断证据能支持的结论，提出下一步取舍。 |
-| 怎样把发现讲清楚 | 组织[论文与审稿回复](codex-rules/skills/research-writing/SKILL.md)，设计[图表](codex-rules/skills/research-figures/SKILL.md)，准备[可编辑的科研汇报](codex-rules/skills/research-presentation/SKILL.md)。 |
+| 怎样把发现讲清楚 | [起草或重组论文](codex-rules/skills/research-writing/SKILL.md)，按需独立审阅、准备审稿回复和投稿材料。设计[图表](codex-rules/skills/research-figures/SKILL.md)，制作[可编辑的科研汇报](codex-rules/skills/research-presentation/SKILL.md)。 |
 
 沿用已有项目结构，也可以[初始化项目文档](codex-rules/skills/init-research-project-docs/SKILL.md)、[更新当前进展](codex-rules/skills/update-research-project-state/SKILL.md)、[审查清理与重构需求](codex-rules/skills/review-cleanup-candidates/SKILL.md)或[交接项目](codex-rules/skills/handoff-research-project/SKILL.md)。
 
 长期项目可按成果[协调多个会话](codex-rules/skills/coordinate-research-chats/SKILL.md)。[长任务托管](codex-rules/skills/watch-research-run/SKILL.md)支持 Slurm 和普通 Linux 进程。接通回调并完成交接后，整批可验收或遇到需要干预的阻塞时，原会话可以接着处理。接入见 [Codex App SSH](https://learn.chatgpt.com/docs/remote-connections#connect-to-an-ssh-host) 和 [VS Code Remote-SSH](integrations/vscode/README.md)。
+
+选题、论文精读、实验设计与写作等环节参考了 [hzwer/WritingAIPaper](https://github.com/hzwer/WritingAIPaper) 的经验。相关方法已融入对应技能，可单独使用。
 
 ## 交给 Coding Agent 安装或更新
 
