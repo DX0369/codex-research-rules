@@ -1,6 +1,6 @@
 ---
 name: review-research-idea
-description: 从研究现象提炼选题，比较候选方向，判断一个新想法或方案是否值得初期投入。用于选题、立项和重新界定研究问题。基于已有试验解释成效或判断是否追加投入时用 analyze-research-results。
+description: 从研究现象提炼选题，比较候选方向，判断一个新想法或方案是否值得初期投入、第一步如何验证。用于选题、立项和重新界定研究问题。基于已有试验解释成效或判断是否追加投入时用 analyze-research-results。
 ---
 
 # 科研选题与方案判断
@@ -12,6 +12,8 @@ description: 从研究现象提炼选题，比较候选方向，判断一个新�
 3. **找出最影响投入的前提。** 想清楚哪项假设一旦不成立就会改变选择。优先找现有证据或代价小、能区分解释的检验。说明什么观察支持推进，什么观察会促使调整或放下。考虑结果不如预期时能学到什么，检验本身分辨不出的差异仍是未知。
 4. **给出有取舍的建议。** 在相同时间和资源范围内比较最有希望的方向。考虑可复用的成果、拿到首次有效反馈的成本、领域进展和完成时问题还剩多少价值。说明优先做什么、暂缓什么、理由及会改变排序的证据。保留可复用的研究问题与条件，换方法时可以继续沿用已有认识。
 
-选择方向由用户决定。沿用已有调研、复现和实验结论。需要系统查新时可用 `review-research-topic`，需要核对公开资产与复现条件时可用 `review-reproduction-feasibility`。具体实验设计和启动按用户要求另行处理。
+用户想知道如何着手时，先讲清已有工作的核心方法、拟改变的部分和预期有效的原因。再给出第一项值得做的验证，说明用什么基线、能复用哪些资源、还要准备什么、建议由谁执行，以及怎样根据结果决定下一步。
+
+选择方向由用户决定。沿用已有调研、复现和实验结论。需要系统查新时可用 `review-research-topic`，需要核对公开资产与复现条件时可用 `review-reproduction-feasibility`。具体实验设计和启动按用户要求使用 `prepare-research-run`。
 
 参考 [WritingAIPaper 的研究问题选择](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-taste.md)与[方案评估](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-idea-review.md)。
