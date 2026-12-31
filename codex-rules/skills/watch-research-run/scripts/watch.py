@@ -387,6 +387,24 @@ def reconcile_queue(folder, task, event, prior):
     return "queued"
 
 
+def rejected_write(result):
+    """Only retry a failed queue insert, never a generic CLI or resume error."""
+    if result.returncode != 1 or result.stdout.strip():
+        return None
+    # Codex 0.180: SqliteQueueStore::enqueue returns only after fetch_one_write
+    # commits. The CLI can emit unrelated startup warnings before the RPC error.
+    error = result.stderr.rstrip().rpartition("\n")[2]
+    prefix = (
+        "Error: failed to queue session message: thread/queue/add failed: "
+        "queued submission operation failed: queue storage failed: "
+        "thread-store internal error: queue storage failed: error returned from database: "
+    )
+    for cause in ("(code: 13) database or disk is full", "(code: 5) database is locked"):
+        if error == prefix + cause + " (code -32603)":
+            return error
+    return None
+
+
 def queue_event(folder, task, event, verified_start):
     route = task["route"]
     delivery_path = folder / "delivery.json"
@@ -408,6 +426,9 @@ def queue_event(folder, task, event, verified_start):
             save_json(delivery_path, {"state": "queued", "at": now(), "queue_id": receipt[1],
                                       "resume_warning": warning[-1600:]})
             return "queued"
+        rejection = rejected_write(result)
+        if rejection:
+            raise Unavailable(rejection)
         detail = (result.stderr or result.stdout).strip()[-1600:]
     except (OSError, subprocess.TimeoutExpired) as error:
         detail = str(error)
@@ -508,6 +529,9 @@ def delivery(folder, task, event, seconds, check=None):
                             return decision
                         status = server.thread_status()
                     if status == "idle":
+                        # Each attempt replaces pending with sending. Persist even
+                        # consecutive identical rejections before backing off.
+                        pending_reason = None
                         return queue_event(folder, task, event, handoff.get("verified_start", False))
                     unavailable = f"Originating thread is {status}; waiting for idle"
             except Unavailable as error:
@@ -533,6 +557,10 @@ def delivery(folder, task, event, seconds, check=None):
                     return "queued"
                 return "pending"
             time.sleep(min(retry_delay, remaining))
+            if time.monotonic() >= deadline:
+                if has_receipt(folder, task, event):
+                    return "acknowledged"
+                return "queued" if queued else "pending"
             retry_delay = min(retry_delay * 2, 120)
 
 
