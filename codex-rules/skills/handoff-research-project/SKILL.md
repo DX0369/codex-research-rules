@@ -1,6 +1,6 @@
 ---
 name: handoff-research-project
-description: 科研项目换会话、交给合作者、迁移服务器或整理独立评审材料时，按接手目的交付现行入口、关键证据和下一步。已有多会话之间的日常分发用 coordinate-research-chats。
+description: 换会话、交给合作者、迁移服务器或供独立评审时，整理项目入口、关键证据和下一步。已有多会话之间的日常分发用 coordinate-research-chats。
 ---
 
 # 交接科研项目

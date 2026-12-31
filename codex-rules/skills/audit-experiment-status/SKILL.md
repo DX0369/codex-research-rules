@@ -1,6 +1,6 @@
 ---
 name: audit-experiment-status
-description: 只读核对作业状态、资源利用、工期、覆盖、失败、实验产物有效性和报告中关键数值的来源，或在会话中断后恢复运行上下文。用于判断实际完成了什么和哪些结果可用。解释方法效果或研究价值时用 analyze-research-results。
+description: 只读核对作业、进度、资源、工期、覆盖、失败和产物有效性，追溯关键数字或恢复运行上下文。解释研究效果用 analyze-research-results。
 ---
 
 # 审计实验状态

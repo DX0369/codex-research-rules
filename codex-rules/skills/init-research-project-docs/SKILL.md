@@ -1,6 +1,6 @@
 ---
 name: init-research-project-docs
-description: 用户要求初始化科研项目说明与状态页或补建缺失文档时使用。沿用已有项目约定，只创建授权范围内缺失的文件。已有进度更新用 update-research-project-state。
+description: 初始化科研项目说明和状态页，或补建已获准创建的缺失文档。更新已有进展用 update-research-project-state。
 ---
 
 # 初始化科研项目文档
