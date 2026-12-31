@@ -47,6 +47,8 @@ class WatchTests(unittest.TestCase):
                      "route": {"thread": self.thread, "socket": "unused", "codex": "unused"}}
         self.event = watch.make_event({"outcome": "process_succeeded", "returncode": 0})
         self.ok = response(code=0, output="Queued message test-id for thread " + self.thread + ".")
+        self.warning = response("Warning: message was queued, but could not resume thread "
+                                + self.thread + ": backend unavailable", 0, self.ok.stdout)
         self.env = {"PATH": os.defpath, "HOME": area.name, "CODEX_HOME": str(self.folder / "home"),
                     "CODEX_THREAD_ID": self.thread, "TMPDIR": area.name}
 
@@ -114,7 +116,7 @@ class WatchTests(unittest.TestCase):
             self.task.update(recheck=True, poll_seconds=1)
             self.event.update(batch_state="blocked", outcome="failed_or_stopped")
             watch.save_json(f / "event.json", self.event)
-        server = MagicMock()
+        self.server = server = MagicMock()
         server.__enter__.return_value = server
         server.thread_status.side_effect = statuses or ["idle"] * 8
         server.queued_event_ids.return_value = matches or []
@@ -143,6 +145,73 @@ class WatchTests(unittest.TestCase):
     def test_busy_then_recover(self):
         state = self.deliver([response(BUSY), self.ok], statuses=["idle", "active", "idle"])
         self.assertEqual(state, "queued")
+
+    def test_warning_resumes_original_thread_without_resending(self):
+        statuses = ["idle", "notLoaded", "active"]
+        self.assertEqual(self.deliver([self.warning], statuses=statuses), "queued")
+        self.server.request.assert_called_once_with(
+            "thread/resume", {"threadId": self.thread, "excludeTurns": True})
+        self.assertEqual(self.server.thread_status.call_count, 3)
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertEqual((saved["state"], saved["queue_id"], saved["resume_warning"]),
+                         ("queued", "test-id", ""))
+        self.assertEqual(saved["initial_resume_warning"], self.warning.stderr)
+        self.assertEqual(saved["resume_status"], "active")
+        self.assertFalse((self.folder / "received.json").exists())
+
+    def test_warning_stops_on_receipt_during_backoff(self):
+        statuses = ["idle", watch.Unavailable("offline")]
+        self.assertEqual(self.deliver([self.warning], statuses=statuses, ack=True), "acknowledged")
+        self.server.request.assert_not_called()
+        self.assertEqual(watch.read_json(self.folder / "delivery.json")["queue_id"], "test-id")
+
+    def test_warning_backend_recovers_with_thread_already_loaded(self):
+        statuses = ["idle", watch.Unavailable("offline"), "idle"]
+        self.assertEqual(self.deliver([self.warning], statuses=statuses), "queued")
+        self.assertGreater(self.elapsed, 0)
+        self.server.request.assert_not_called()
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertEqual((saved["queue_id"], saved["resume_warning"]), ("test-id", ""))
+
+    def test_warning_deadline_preserves_receipt_and_allows_replay(self):
+        statuses = ["idle", watch.Unavailable("offline"), watch.Unavailable("offline")]
+        self.assertEqual(self.deliver([self.warning], statuses=statuses, seconds=18), "queued")
+        self.assertEqual(self.elapsed, 18)
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertEqual((saved["state"], saved["queue_id"]), ("queued", "test-id"))
+        self.assertIn("could not resume thread", saved["resume_warning"])
+        self.assertIn("offline", saved["resume_error"])
+        self.assertFalse((self.folder / "received.json").exists())
+        self.assertEqual(self.deliver([], statuses=["notLoaded", "idle"]), "queued")
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertEqual((saved["queue_id"], saved["resume_warning"]), ("test-id", ""))
+        self.assertFalse(saved.get("resume_error"))
+
+    def test_warning_resume_rpc_without_loaded_thread_is_unconfirmed(self):
+        statuses = ["idle", "notLoaded", "notLoaded"]
+        self.assertEqual(self.deliver([self.warning], statuses=statuses, seconds=5), "queued")
+        self.server.request.assert_called_once()
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertTrue(saved["resume_warning"])
+        self.assertIn("notLoaded", saved["resume_error"])
+
+    def test_warning_after_rejection_shares_original_deadline(self):
+        statuses = ["idle", "idle", watch.Unavailable("offline")]
+        self.assertEqual(self.deliver([response(BUSY), self.warning], statuses=statuses,
+                                      seconds=18), "queued")
+        self.assertEqual(self.elapsed, 18)
+        self.assertEqual(watch.read_json(self.folder / "delivery.json")["queue_id"], "test-id")
+
+    def test_warning_without_time_left_stays_queued(self):
+        self.assertEqual(self.deliver([self.warning], statuses=["idle"], seconds=0), "queued")
+        self.server.request.assert_not_called()
+        saved = watch.read_json(self.folder / "delivery.json")
+        self.assertEqual((saved["state"], saved["resume_warning"]), ("queued", self.warning.stderr))
+
+    def test_normal_queue_receipt_needs_no_extra_probe(self):
+        self.assertEqual(self.deliver([self.ok], statuses=["idle"]), "queued")
+        self.server.request.assert_not_called()
+        self.assertEqual(self.elapsed, 0)
 
     def test_full_then_replay_pending(self):
         self.assertEqual(self.deliver([response(FULL)] * 2, seconds=18), "pending")

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-31.2",
+  "version": "2026-12-31.3",
   "files": {
     "AGENTS.md": "89df0c5c2bde71cc8726937ca605463514aac16ffb99af69072e5644c63ad0cf",
     "local-skills/codex-usage-review/SKILL.md": "7852e5097a6977ba223af68c5419406e3a24f7c33342538ca6d8f9d0864d327a",
@@ -13,7 +13,7 @@
     "skills/handoff-research-project/SKILL.md": "3a8f25eb9579dede26df1217711e9182f841a3c7975d0e9c9d3540f3402b290b",
     "skills/init-research-project-docs/SKILL.md": "2f2b6227d37be65dd0ed6569c11b3171ac9464d371633d8b4d70ddbafd44a7dd",
     "skills/init-research-project-docs/agents/openai.yaml": "b51de4c9a95104fa835d49ed1f2135abcec1f287df9f57f1fae23af3401665b2",
-    "skills/plan-and-run-experiments/SKILL.md": "c3225f2552a3d709f21c5204e8fe9e5ee7ff75b388ed4aff0b78502ade901e9a",
+    "skills/plan-and-run-experiments/SKILL.md": "2b81281cf79f3396b410288e1749e6e74ed9952c08a704348855ad5115c6e923",
     "skills/plan-and-run-experiments/references/recovery-and-migration.md": "65d68ad32462e3e67ed4346ed4098300a0b807954454a6b218d5e2a6ba6eba16",
     "skills/plan-and-run-experiments/references/resources-and-scheduling.md": "9eb6de0ae3b33c3bccf69cfa43445b360dea6129cce71832d438266c3ef833d8",
     "skills/plan-and-run-experiments/references/training-and-evaluation.md": "600b4b34a654bfa3a0344dc57b6d3970063b563f97e6c030a51c61aece84f2e5",
@@ -25,9 +25,9 @@
     "skills/update-research-project-state/SKILL.md": "e627ddbec53b5566a0d0c17ec183e8d5fe93b652104c7db961f6f2c82b2bbefc",
     "skills/update-research-project-state/agents/openai.yaml": "ee6a5da925f32cafad3af8a5d100a2412bfd52c430864af393d8d20390c64330",
     "skills/watch-research-run/SKILL.md": "b2da9ec853b67d505af7aa705bfb42ec5f39e832c23061326bbd0d73868e2f8c",
-    "skills/watch-research-run/references/delivery-and-recovery.md": "ddffecc5948f16b16028907273a2bd3807de0e5e513a6643e75792187724a9d2",
+    "skills/watch-research-run/references/delivery-and-recovery.md": "d909921dfa71678809f41c1a4880f9926bb1f8fa75dcea813387f50bd6ebadd2",
     "skills/watch-research-run/references/registration-and-handoff.md": "e416a43bd9c90f18e11cf80dc04857887bba0ce730429dd1eeb460d765ac86f7",
-    "skills/watch-research-run/scripts/watch.py": "c04de5d5afe5682a8bb4597490e64c1254fda60a1daa85adf4a2159ff4239606",
+    "skills/watch-research-run/scripts/watch.py": "0169279a0cfe8e52a2ef57fed7ce4ba8847dd693aa087f6391b6a5e5d7f6eab5",
     "skills/write-and-review-research-papers/SKILL.md": "8cc2d1d551e2802d3872aabaafbbd526c7b4ca6e9affad10c257a74aa0c3b1b6"
   }
 }

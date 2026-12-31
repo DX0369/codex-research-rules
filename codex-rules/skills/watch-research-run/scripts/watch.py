@@ -421,11 +421,11 @@ def queue_event(folder, task, event, verified_start):
         ], capture_output=True, encoding="utf-8", errors="replace", timeout=30)
         receipt = re.search(r"Queued message (\S+) for thread (\S+)\.", result.stdout)
         if result.returncode == 0 and receipt and receipt[2] == route["thread"]:
-            warning = "\n".join(line for line in result.stderr.splitlines()
-                                if "could not resume thread" in line.lower())
+            marker = f"could not resume thread {route['thread']}:"
+            warning = "\n".join(line for line in result.stderr.splitlines() if marker in line.lower())
             save_json(delivery_path, {"state": "queued", "at": now(), "queue_id": receipt[1],
                                       "resume_warning": warning[-1600:]})
-            return "queued"
+            return "check_resume" if warning else "queued"
         rejection = rejected_write(result)
         if rejection:
             raise Unavailable(rejection)
@@ -509,17 +509,27 @@ def delivery(folder, task, event, seconds, check=None):
                     connected = True
                     if queued:
                         check_model_route(task.get("model_url"))
-                        if status == "notLoaded":
-                            server.request("thread/resume", {"threadId": route["thread"], "excludeTurns": True})
-                        save_json(delivery_path, {**prior, "resume_warning": ""})
-                        return "queued"
+                        if has_receipt(folder, task, event):
+                            return "acknowledged"
                     if status == "notLoaded":
+                        if queued and prior.get("resume_warning") and time.monotonic() >= deadline:
+                            return "queued"
                         try:
                             server.request("thread/resume", {"threadId": route["thread"], "excludeTurns": True})
                         except WatchError as error:
                             # The original chat can still have a writer on another backend.
                             raise Unavailable(str(error)) from error
                         status = server.thread_status()
+                    if queued:
+                        if has_receipt(folder, task, event):
+                            return "acknowledged"
+                        if status not in {"idle", "active"}:
+                            raise Unavailable(f"Originating thread is {status}")
+                        if prior.get("resume_warning"):
+                            prior["initial_resume_warning"] = prior["resume_warning"]
+                        prior.pop("resume_error", None)
+                        save_json(delivery_path, {**prior, "resume_warning": "", "resume_status": status})
+                        return "queued"
                     if status == "idle" and task.get("model_url"):
                         check_model_route(task["model_url"])
                         status = server.thread_status()
@@ -532,7 +542,16 @@ def delivery(folder, task, event, seconds, check=None):
                         # Each attempt replaces pending with sending. Persist even
                         # consecutive identical rejections before backing off.
                         pending_reason = None
-                        return queue_event(folder, task, event, handoff.get("verified_start", False))
+                        state = queue_event(folder, task, event, handoff.get("verified_start", False))
+                        if state != "check_resume":
+                            return state
+                        # The insert committed. Reuse the queued replay path and the
+                        # original deadline, without another enqueue or batch check.
+                        queued = True
+                        prior = read_json(delivery_path)
+                        if time.monotonic() >= deadline:
+                            return "acknowledged" if has_receipt(folder, task, event) else "queued"
+                        continue
                     unavailable = f"Originating thread is {status}; waiting for idle"
             except Unavailable as error:
                 if not connected and not tried_start and route.get("managed_home") and time.monotonic() < deadline:
@@ -547,15 +566,15 @@ def delivery(folder, task, event, seconds, check=None):
 
             if has_receipt(folder, task, event):
                 return "acknowledged"
+            if queued and prior.get("resume_error") != unavailable:
+                prior["resume_error"] = unavailable[-1600:]
+                save_json(delivery_path, prior)
             if not queued and pending_reason != unavailable:
                 save_json(delivery_path, {"state": "pending", "at": now(), "detail": unavailable})
                 pending_reason = unavailable
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                if queued:
-                    save_json(delivery_path, {**prior, "resume_warning": unavailable})
-                    return "queued"
-                return "pending"
+                return "queued" if queued else "pending"
             time.sleep(min(retry_delay, remaining))
             if time.monotonic() >= deadline:
                 if has_receipt(folder, task, event):
