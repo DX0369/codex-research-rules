@@ -31,4 +31,4 @@ description: 只读核对作业、进度、资源、工期、覆盖、失败和�
 
 先答当前问题，给核对时间、覆盖范围、证据入口和影响判断的缺口。只查状态时到此结束。还需解释收益、机制或研究价值时，直接复用已验收的结果和比较范围，可接用 `analyze-research-results`。补跑、重算、恢复或写入按原任务授权另行推进，无需重复审计。
 
-结果溯源可参考 [WritingAIPaper 的实验审计](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/experiment-audit.md)。
+[WritingAIPaper 的实验审计](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/experiment-audit.md)进一步介绍了如何从稿件数字追溯到测量与运行依据。

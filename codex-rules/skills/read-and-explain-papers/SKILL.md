@@ -14,4 +14,4 @@ description: 精读或讲解指定论文，解释方法、公式、图表与关�
 
 复用已有论文和调研记录。只要求讲解时在对话内交付。获准留存时沿用项目的调研入口，已有全文直接引用。需要跨文献查新时可用 `review-literature-and-check-novelty`。
 
-参考 [WritingAIPaper 的论文研读](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/paper-reading.md)与[研究启发](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-insight.md)。
+[WritingAIPaper 的论文研读](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/paper-reading.md)与[研究启发](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-insight.md)进一步介绍了如何区分论文当时的贡献与可迁移机制。

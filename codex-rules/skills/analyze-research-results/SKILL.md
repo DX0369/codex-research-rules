@@ -25,4 +25,4 @@ description: 从已有结果解释收益、退化、异常与机制，比较多�
 
 明确要求基于已有记录汇总或计算时，直接完成指定分析，保留来源与口径，区分探索性观察和正式结果。另起实验、重算正式指标、变更协议、增加费用或改写资产按相应授权处理。已获准的后续工作复用本轮证据。
 
-参考 [WritingAIPaper 的实验发现](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-discovery.md)与[后续投入判断](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/early-stopping.md)。
+[WritingAIPaper 的实验发现](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-discovery.md)与[后续投入判断](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/early-stopping.md)进一步介绍了如何从多轮尝试中寻找规律并判断何时停止。

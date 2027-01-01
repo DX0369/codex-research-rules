@@ -34,4 +34,4 @@ description: 设计实验与对照，制定方案，准备或按授权执行、�
 - **扩量。** 大规模或返工昂贵且缺少可比证据时，用代表性正式首批核实真实入口、持续合格产出和下游可用性。合格首批按协议计入正式产物。复用已有异常记录判断局部失败能否隔离和接续。只暂缓存在系统性故障或明显不适合扩量的路径。
 - **收尾。** 用整批耗时、有效吞吐、资源消耗和下游验收判断目标达成程度。按需用 `audit-experiment-status` 核实覆盖与产物，复用同一证据解释结果。
 
-实验设计可参考 [WritingAIPaper 的对照设计](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/experiment-design.md)。
+[WritingAIPaper 的对照设计](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/experiment-design.md)进一步介绍了如何用决定性对照区分可能解释。

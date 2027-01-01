@@ -16,4 +16,4 @@ description: 从研究现象提炼选题，比较候选方案的价值、成本�
 
 选择方向由用户决定。沿用已有调研、复现和实验结论。需要系统查新时可用 `review-literature-and-check-novelty`，需要核对公开资产与复现条件时可用 `review-reproduction-feasibility`。具体实验设计和启动按用户要求使用 `plan-and-run-experiments`。
 
-参考 [WritingAIPaper 的研究问题选择](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-taste.md)与[方案评估](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-idea-review.md)。
+[WritingAIPaper 的研究问题选择](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-taste.md)与[方案评估](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-idea-review.md)进一步介绍了如何从实际困难提炼问题并比较投入价值。

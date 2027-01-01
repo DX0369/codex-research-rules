@@ -22,7 +22,7 @@
 
 选题、论文精读、实验设计与写作等环节参考了 [hzwer/WritingAIPaper](https://github.com/hzwer/WritingAIPaper) 的经验。相关方法已融入对应技能，可单独使用。
 
-实验、监控和多会话协作技能按需读取各自的 `references/`。安装时保留整个技能目录，旧版升级请核对[技能改名表](#技能改名表)。维护者可用[科研行为案例](tests/research-workflows.md)检查更新是否改变了关键判断。
+实验、协作、写作与制图等技能按任务读取 `references/`，外部链接供追溯和延伸阅读。可先看[六种科研图件示例](examples/research-figures/README.md)。安装时保留整个技能目录，旧版升级请核对[技能改名表](#技能改名表)。维护者可用[科研行为案例](tests/research-workflows.md)检查更新是否改变了关键判断。
 
 ## 交给 Coding Agent 安装或更新
 

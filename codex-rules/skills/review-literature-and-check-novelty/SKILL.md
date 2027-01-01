@@ -14,4 +14,4 @@ description: 围绕研究问题开展文献调研、比较相关工作、追踪�
 4. 记录当前结论、支持它的出处及适用条件、已查范围和日期、尚未解决的问题。优先使用 DOI、arXiv ID 或官方链接定位文献，结论依赖特定版本时标明版本。需要保存全文时，沿用已有论文库或在调研目录下用 `papers/` 集中保存，同一份文件由多个主题引用。关键结论可定位到页、节、表图或代码版本。
 5. 交付本轮新增或修正的判断、关键证据和下一轮值得补查的问题。需要实际判断公开资产和当前资源能否复现时，接用 `review-reproduction-feasibility`。
 
-参考 [WritingAIPaper 的查新方法](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/novelty-check.md)。
+[WritingAIPaper 的查新方法](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/novelty-check.md)进一步介绍了如何用相同术语比较先例与拟议贡献。
