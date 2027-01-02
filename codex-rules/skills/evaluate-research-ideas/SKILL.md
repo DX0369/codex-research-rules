@@ -14,6 +14,6 @@ description: 从研究现象提炼选题，比较候选方案的价值、成本�
 
 用户想知道如何着手时，先讲清已有工作的核心方法、拟改变的部分和预期有效的原因。再给出第一项值得做的验证，说明用什么基线、能复用哪些资源、还要准备什么、建议由谁执行，以及怎样根据结果决定下一步。
 
-选择方向由用户决定。沿用已有调研、复现和实验结论。需要系统查新时可用 `review-literature-and-check-novelty`，需要核对公开资产与复现条件时可用 `review-reproduction-feasibility`。具体实验设计和启动按用户要求使用 `plan-and-run-experiments`。
+用户确定研究目标、关键方向和授权边界。需用户选择时给出有依据的推荐。已明确授权自主探索时，可在约定范围内选择下一项研究工作。沿用已有调研、复现和实验结论。需要系统查新时可用 `review-literature-and-check-novelty`，需要核对公开资产与复现条件时可用 `review-reproduction-feasibility`。具体实验设计和启动按用户要求使用 `plan-and-run-experiments`。
 
 [WritingAIPaper 的研究问题选择](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-taste.md)与[方案评估](https://github.com/hzwer/WritingAIPaper/blob/main/skills-CN/research-idea-review.md)进一步介绍了如何从实际困难提炼问题并比较投入价值。

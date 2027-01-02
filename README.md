@@ -12,6 +12,7 @@
 | 别人已经做到了哪里 | 复用已有[调研](codex-rules/skills/review-literature-and-check-novelty/SKILL.md)，按实际做法查找先例，核对[复现条件](codex-rules/skills/review-reproduction-feasibility/SKILL.md)。 |
 | 这个问题值得投入吗 | [比较选题与方案](codex-rules/skills/evaluate-research-ideas/SKILL.md)，看最强替代方案还留下什么问题，估计检验关键假设的成本。 |
 | 怎样尽快得到可信结果 | 从关键假设倒推[实验计划与运行](codex-rules/skills/plan-and-run-experiments/SKILL.md)，写清对照、代码入口、资源、恢复与验收条件。 |
+| 能否根据新结果继续研究 | 明确授权后，由[自主科研迭代](codex-rules/skills/conduct-autonomous-research/SKILL.md)比较下一项假设与实验，按证据和预算接续、转向或收尾。 |
 | 实验完成了吗 | [审计运行和产物](codex-rules/skills/audit-experiment-status/SKILL.md)，分别核对作业状态、样本覆盖与结果有效性。 |
 | 提升来自哪里，还值得继续吗 | [分析科研结果](codex-rules/skills/analyze-research-results/SKILL.md)，比较收益与退化，判断证据能支持的结论，提出下一步取舍。 |
 | 怎样把发现讲清楚 | [起草或重组论文](codex-rules/skills/write-and-review-research-papers/SKILL.md)，按需独立审阅、准备审稿回复和投稿材料。设计[图表](codex-rules/skills/create-and-review-research-figures/SKILL.md)，制作[可编辑的科研汇报](codex-rules/skills/prepare-research-presentations/SKILL.md)。 |
@@ -22,7 +23,7 @@
 
 选题、论文精读、实验设计与写作等环节参考了 [hzwer/WritingAIPaper](https://github.com/hzwer/WritingAIPaper) 的经验。相关方法已融入对应技能，可单独使用。
 
-实验、协作、写作与制图等技能按任务读取 `references/`，外部链接供追溯和延伸阅读。可先看[六种科研图件示例](examples/research-figures/README.md)。安装时保留整个技能目录，旧版升级请核对[技能改名表](#技能改名表)。维护者可用[科研行为案例](tests/research-workflows.md)检查更新是否改变了关键判断。
+实验、协作、写作与制图等技能按任务读取 `references/`，外部链接供追溯和延伸阅读。可按需要看[研究决策案例](codex-rules/skills/conduct-autonomous-research/references/research-decisions.md)、[论文组织方法](codex-rules/skills/write-and-review-research-papers/references/paper-structure.md)、[论文实例](codex-rules/skills/write-and-review-research-papers/references/paper-examples.md)和[六种科研图件示例](examples/research-figures/README.md)。安装时保留整个技能目录，旧版升级请核对[技能改名表](#技能改名表)。维护者可用[科研行为案例](tests/research-workflows.md)检查更新是否改变了关键判断。
 
 ## 交给 Coding Agent 安装或更新
 
@@ -51,6 +52,10 @@
 可以检查回答是否同时解释了新增的 12 道、退化的 8 道和净增的 4 道，以及为什么这些数据还不足以把提升归因于推理能力。
 
 准备自己的实验时，也可以直接说“根据已有结果，找出最能改变判断的对照，说明代码怎么改、实验怎么跑、怎样验收。先给计划。”
+
+需要持续研究时，按项目实际情况指定授权。仅守护既定实验时，跑完并验收即可。跨回合自动接续需要先接通上面的长任务回调。
+
+> 在接下来 8 小时内，围绕当前研究目标自主探索。沿用已确认的数据、评价标准和资源预算，允许调整排序方法并运行对应实验。每轮结果出来后分析并选择下一步。目标达成或继续投入价值不足时提前总结。
 
 ## 技能改名表
 

@@ -138,9 +138,27 @@ class WatchTests(unittest.TestCase):
                 patch.object(watch, "batch_check", side_effect=checks):
             state = watch.delivery(f, self.task, self.event, seconds, check=["check"] if recheck else None)
         self.assertEqual(send.call_count, len(responses))
+        self.sent = send.call_args_list
         if len(responses) > 1:
             self.assertEqual(send.call_args_list[0], send.call_args_list[-1])
         return state
+
+    def test_wakeup_preserves_scope_and_ack_target(self):
+        for outcome, headline in (("process_succeeded", "任务已退出"), ("unknown", "任务终态待核对")):
+            with self.subTest(outcome=outcome):
+                self.event = watch.make_event({"outcome": outcome})
+                message = watch.wake_message(self.folder, self.event, True)
+                self.assertTrue(message.startswith(watch.event_marker(self.event["event_id"]) + " " + headline))
+                self.assertIn(str(self.folder / "event.json"), message)
+                self.assertIn("--event " + self.event["event_id"], message)
+                self.assertIn("既定工作按约定接续或收尾", message)
+                self.assertIn("仅在已获持续自主研究授权时", message)
+                self.assertIn("超出授权的变更先请用户确认", message)
+                self.assertIn("执行权限以原会话中的用户授权为准", message)
+        self.assertEqual(self.deliver([self.ok]), "queued")
+        command = self.sent[0][0][0]
+        self.assertEqual(command[command.index("--thread") + 1], self.thread)
+        self.assertEqual(command[command.index("--message") + 1], message)
 
     def test_busy_then_recover(self):
         state = self.deliver([response(BUSY), self.ok], statuses=["idle", "active", "idle"])
